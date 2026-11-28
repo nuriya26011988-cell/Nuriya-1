@@ -1,0 +1,59 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=PT+Sans:wght@700&family=Caveat:wght@700&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>html,body{margin:0;background:#000}svg{display:block;width:1280px;height:720px}</style></head>
+<body><div id="out"></div>
+<script src="kit.js"></script><script src="shots.js"></script><script src="style.js"></script><script src="moon.js"></script><script src="caspian.js"></script>
+<script>
+/* «Зерттеуші Стикмен» cover template — one layout for every video:
+   scene on the right, dark map band on the left, 3-line title (white / big gold / red pill), logo badge bottom-left, gold base line. */
+const TF="Montserrat, 'Arial Black', sans-serif";
+const BRAND=`<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#f3c74f"/><stop offset="1" stop-color="#c98b1c"/></linearGradient>
+ <linearGradient id="band" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b1a22" stop-opacity=".92"/><stop offset=".42" stop-color="#0d2630" stop-opacity=".78"/><stop offset=".62" stop-color="#0d2630" stop-opacity="0"/></linearGradient>
+ <radialGradient id="badgeBg" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#f3c74f"/><stop offset="1" stop-color="#8a5a1c"/></radialGradient>
+ <linearGradient id="acc-yellow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffb7a"/><stop offset=".5" stop-color="#ffe600"/><stop offset="1" stop-color="#ffb300"/></linearGradient>
+ <linearGradient id="acc-orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd35c"/><stop offset=".5" stop-color="#ff8a00"/><stop offset="1" stop-color="#ff4d00"/></linearGradient>
+ <linearGradient id="acc-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8ffff"/><stop offset=".5" stop-color="#22e6ff"/><stop offset="1" stop-color="#00a8e8"/></linearGradient>
+ <linearGradient id="acc-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#f3c74f"/><stop offset="1" stop-color="#c98b1c"/></linearGradient>
+ <filter id="glow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="14" result="b"/><feFlood flood-color="var(--glow,#ff9d00)"/><feComposite in2="b" operator="in" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="sat"><feColorMatrix type="saturate" values="1.35"/></filter>
+ <filter id="rim" x="-10%" y="-10%" width="120%" height="120%"><feMorphology in="SourceAlpha" operator="dilate" radius="7" result="d"/><feFlood flood-color="#fff6cf"/><feComposite in2="d" operator="in" result="o"/><feGaussianBlur in="o" stdDeviation="3" result="ob"/><feMerge><feMergeNode in="ob"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <radialGradient id="burstG"><stop offset="0" stop-color="#ffe27a" stop-opacity=".95"/><stop offset=".35" stop-color="#f3b632" stop-opacity=".55"/><stop offset="1" stop-color="#f3b632" stop-opacity="0"/></radialGradient>
+ <filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="6" dy="8" stdDeviation="0" flood-color="#000" flood-opacity=".6"/></filter></defs>`;
+function mapBand(){ // faint explorer-map lines + compass on the dark band, like the channel banner
+  let rose='';for(let i=0;i<8;i++){const a=i*Math.PI/4,l=i%2?60:110,b=a+Math.PI/2;rose+=`M0,0 L${r1(Math.cos(b)*12)},${r1(Math.sin(b)*12)} L${r1(Math.cos(a)*l)},${r1(Math.sin(a)*l)}Z `}
+  return `<rect width="1920" height="1080" fill="url(#band)"/>`+
+   `<g opacity=".16" stroke="#e9c46a" fill="none" stroke-width="3"><path d="M-40,300 C200,240 420,380 700,300 M-40,620 C260,560 500,700 820,600 M120,0 C80,300 160,700 90,1080 M560,0 C620,260 520,640 600,1080" stroke-dasharray="14 12"/>
+   <circle cx="760" cy="860" r="120"/><path transform="translate(760,860)" d="${rose}" fill="#e9c46a" fill-opacity=".5"/></g>`;
+}
+let ACC={fill:'url(#acc-gold)',glow:''};
+const GLOWS={yellow:'#ffb300',orange:'#ff3d00',cyan:'#0088ff',gold:''};
+function title(a,b,c,bSize=200){
+  const L2=(t,y,size)=>`<g ${ACC.glow?`filter="url(#glow)" style="--glow:${ACC.glow}"`:''}><text data-k="txt" x="80" y="${y}" font-family="${TF}" font-weight="900" font-size="${size}" fill="${ACC.fill}" stroke="#000" stroke-width="${r1(size*.13)}" paint-order="stroke" stroke-linejoin="round">${t}</text></g>`;
+  const L=(t,y,size,fill)=>`<text data-k="txt" x="80" y="${y}" font-family="${TF}" font-weight="900" font-size="${size}" fill="${fill}" stroke="#000" stroke-width="${r1(size*.13)}" paint-order="stroke" stroke-linejoin="round" filter="url(#sh)">${t}</text>`;
+  return `<g transform="translate(0,0) skewX(-7) translate(40,0)">`+L(a,250,96,'#fff')+L2(b,250+bSize*.95,bSize)+L(c,250+bSize*.95+130,110,'#fff')+`</g>`;
+}
+function badge(){ return `<g data-k="txt" transform="translate(80,935)"><circle cx="60" cy="60" r="62" fill="url(#badgeBg)" stroke="#000" stroke-width="6"/>`+
+   `<g transform="translate(60,64) scale(.42)">${head(0,0,100,'curious',[0,0])}</g>`+
+   `<text x="140" y="52" font-family="${TF}" font-weight="900" font-size="40" fill="#fff" stroke="#000" stroke-width="7" paint-order="stroke">ЗЕРТТЕУШІ</text>`+
+   `<text x="140" y="100" font-family="${TF}" font-weight="900" font-size="44" fill="url(#gold)" stroke="#000" stroke-width="7" paint-order="stroke">СТИКМЕН</text></g>`;}
+const baseLine=`<rect y="1062" width="1920" height="18" fill="url(#gold)"/>`;
+const openMouth=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M-60,0 C-60,-70 60,-70 60,0 C60,70 -60,70 -60,0Z" fill="#3b1212" stroke="#161616" stroke-width="14"/><path d="M-36,40 C-20,14 20,14 36,40 C20,52 -20,52 -36,40Z" fill="#e2574c"/><path d="M-42,-34 H42" stroke="#fff" stroke-width="13" stroke-linecap="round"/></g>`;
+const drop=(x,y,s=1)=>`<path d="M${x},${y} q-${22*s},${40*s} 0,${52*s} q${22*s},-${12*s} 0,-${52*s}Z" fill="#6ec3ff" stroke="#000" stroke-width="${5*s}"/>`;
+function burst(cx,cy,R=900){let d='';for(let i=0;i<22;i++){const a=i/22*Math.PI*2,w=.07;d+=`M${cx},${cy} L${r1(cx+Math.cos(a-w)*R)},${r1(cy+Math.sin(a-w)*R)} L${r1(cx+Math.cos(a+w)*R)},${r1(cy+Math.sin(a+w)*R)}Z `}
+  return `<path d="${d}" fill="url(#burstG)" opacity=".55"/><circle cx="${cx}" cy="${cy}" r="${R*.42}" fill="url(#burstG)" opacity=".7"/>`;}
+const spark=(x,y,s=1)=>`<path transform="translate(${x},${y}) scale(${s})" d="M0,-34 C4,-8 8,-4 34,0 C8,4 4,8 0,34 C-4,8 -8,4 -34,0 C-8,-4 -4,-8 0,-34Z" fill="#fff6c4" stroke="#000" stroke-width="3"/>`;
+/* cover scene: the dried Caspian shore — rusty ship on cracked salt, sea pulled back to the horizon */
+const cracks=()=>{let d='';const r=k=>((k*9301+49297)%233280)/233280;for(let i=0;i<46;i++){const x=600+r(i)*1400,y=700+r(i+99)*380;d+=`M${r1(x)},${r1(y)} l${r1(40+r(i+7)*60)},${r1(-10+r(i+3)*30)} l${r1(-10+r(i+5)*30)},${r1(30+r(i+11)*30)} `}return P(d,{s:'#b9a27a',w:5})};
+const SC_CASP=()=>`<g filter="url(#sat)">`+sky('tsk','#ffb36b','#ffe7b8')+sunC(1330,170,80)+
+  `<rect y="560" width="1920" height="70" fill="${K.sea1}"/><path d="M0,560 C300,550 600,566 960,556 C1300,548 1600,562 1920,552 V600 H0Z" fill="${K.seaL}" opacity=".6"/>`+
+  `<path d="M0,620 C400,600 900,640 1920,610 V1080 H0Z" fill="${K.salt}" stroke="${INK}" stroke-width="6"/>`+cracks()+
+  `<g transform="translate(1060,800) rotate(-9)">${ship(0,0,1.3,true)}</g></g>`+burst(1580,640,820)+
+  `<g filter="url(#rim)">`+explorer(1580,1480,2,{arms:'up',mood:'scared',big:1})+openMouth(1580,1480-410*2+105*2*.45,1.03)+`</g>`+
+  spark(1240,430,1.1)+spark(1860,860,.9);
+const COVERS=[{bg:SC_CASP,a:'КАСПИЙ',b:'ЕКІНШІ АРАЛ',c:'БОЛА МА?',size:150}];
+window.make=(i,acc='yellow')=>{ACC={fill:`url(#acc-${acc})`,glow:GLOWS[acc]};const c=COVERS[i];document.getElementById('out').innerHTML=`<svg class="scn" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">${DEFS2}${BRAND}${c.bg()}${mapBand()}${title(c.a,c.b,c.c,c.size)}${badge()}${baseLine}</svg>`;
+  const sv=document.querySelector('svg');sv.pauseAnimations();sv.setCurrentTime(0);for(const a of document.getAnimations()){a.pause();a.currentTime=2500}};
+</script></body></html>

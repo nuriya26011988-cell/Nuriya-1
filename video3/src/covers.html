@@ -1,0 +1,121 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap">
+<style>html,body{margin:0;background:#000}svg{display:block;width:1280px;height:720px}</style></head>
+<body><div id="out"></div>
+<script>
+/* «Зерттеуші Стикмен» bright cover style v4 (2026-11):
+   full-bleed saturated scene, one huge close-up hero face with a clear emotion, 2–3 short words in huge outlined letters,
+   one sticker (pill), small logo badge bottom-left. Hero: white round head, expressive brows, black dot eyes, no hair. */
+const INK='#111', F="Montserrat, 'Arial Black', sans-serif";
+const r1=v=>Math.round(v*10)/10;
+const DEFS=`<defs>
+ <linearGradient id="yel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff9a8"/><stop offset=".45" stop-color="#ffe600"/><stop offset="1" stop-color="#ffae00"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#f3c74f"/><stop offset="1" stop-color="#c98b1c"/></linearGradient>
+ <radialGradient id="badgeBg" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#f3c74f"/><stop offset="1" stop-color="#8a5a1c"/></radialGradient>
+ <radialGradient id="glowW"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <filter id="ds" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="0" flood-color="#000" flood-opacity=".55"/></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>`;
+/* ---------- hero close-up ---------- */
+function face(cx,cy,r,emo){
+  const ex=.34*r, ey=cy-.06*r, w=r1(.065*r);
+  const eyeR={shock:[.14,.2],scared:[.11,.15],happy:[.11,.14]}[emo];
+  const eye=x=>`<ellipse cx="${r1(x)}" cy="${r1(ey)}" rx="${r1(eyeR[0]*r)}" ry="${r1(eyeR[1]*r)}" fill="${INK}"/><circle cx="${r1(x-.035*r)}" cy="${r1(ey-.06*r)}" r="${r1(.04*r)}" fill="#fff"/>`;
+  let brows='';
+  for(const s of [-1,1]){const x=cx+s*ex;
+    if(emo==='shock') brows+=`<path d="M${r1(x-.17*r)},${r1(ey-.30*r)} Q${r1(x)},${r1(ey-.47*r)} ${r1(x+.17*r)},${r1(ey-.30*r)}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round"/>`;
+    else if(emo==='scared') brows+=`<path d="M${r1(x-s*.2*r)},${r1(ey-.43*r)} Q${r1(x)},${r1(ey-.32*r)} ${r1(x+s*.16*r)},${r1(ey-.27*r)}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round"/>`;
+    else brows+=`<path d="M${r1(x-.16*r)},${r1(ey-.32*r)} Q${r1(x)},${r1(ey-.42*r)} ${r1(x+.16*r)},${r1(ey-.34*r)}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round"/>`;}
+  const my=cy+.4*r; let mouth;
+  if(emo==='shock') mouth=`<ellipse cx="${cx}" cy="${r1(my)}" rx="${r1(.2*r)}" ry="${r1(.25*r)}" fill="#5a1414" stroke="${INK}" stroke-width="${w}"/><path d="M${r1(cx-.15*r)},${r1(my-.16*r)} H${r1(cx+.15*r)}" stroke="#fff" stroke-width="${r1(.07*r)}" stroke-linecap="round"/><ellipse cx="${cx}" cy="${r1(my+.14*r)}" rx="${r1(.12*r)}" ry="${r1(.07*r)}" fill="#ef5b5b"/>`;
+  else if(emo==='scared') mouth=`<path d="M${r1(cx-.26*r)},${r1(my)} q${r1(.065*r)},${r1(-.09*r)} ${r1(.13*r)},0 t${r1(.13*r)},0 t${r1(.13*r)},0 t${r1(.13*r)},0" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  else mouth=`<path d="M${r1(cx-.28*r)},${r1(my-.08*r)} Q${cx},${r1(my-.02*r)} ${r1(cx+.28*r)},${r1(my-.08*r)} Q${cx},${r1(my+.36*r)} ${r1(cx-.28*r)},${r1(my-.08*r)}Z" fill="#5a1414" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"/><path d="M${r1(cx-.2*r)},${r1(my-.04*r)} Q${cx},${r1(my)} ${r1(cx+.2*r)},${r1(my-.04*r)}" stroke="#fff" stroke-width="${r1(.06*r)}" fill="none" stroke-linecap="round"/>`;
+  const blush=emo==='happy'?`<ellipse cx="${r1(cx-.55*r)}" cy="${r1(cy+.22*r)}" rx="${r1(.11*r)}" ry="${r1(.06*r)}" fill="#ff8a8a" opacity=".6"/><ellipse cx="${r1(cx+.55*r)}" cy="${r1(cy+.22*r)}" rx="${r1(.11*r)}" ry="${r1(.06*r)}" fill="#ff8a8a" opacity=".6"/>`:'';
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="${r1(.06*r)}"/><path d="M${r1(cx-.62*r)},${r1(cy-.55*r)} A${r} ${r} 0 0 1 ${r1(cx+.1*r)},${r1(cy-.97*r)}" fill="none" stroke="#e8eef3" stroke-width="${r1(.06*r)}" stroke-linecap="round" opacity=".0"/>`+
+    blush+brows+eye(cx-ex)+eye(cx+ex)+mouth;
+}
+const sweat=(x,y,s=1)=>`<path transform="translate(${x},${y}) scale(${s})" d="M0,-40 C14,-14 26,4 26,18 C26,34 13,44 0,44 C-13,44 -26,34 -26,18 C-26,4 -14,-14 0,-40Z" fill="#7fd3ff" stroke="${INK}" stroke-width="6"/><path transform="translate(${x},${y}) scale(${s})" d="M-10,14 q0,-10 8,-18" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+const hand=(x,y,r=34)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="8"/>`;
+/* torsos */
+function vestBody(cx,top,w){ // white shirt + brown explorer vest, cut by the frame bottom
+  const h=420;
+  return `<path d="M${cx-w/2},${top+h} L${cx-w/2},${top+70} Q${cx-w/2},${top} ${cx-w/2+80},${top} H${cx+w/2-80} Q${cx+w/2},${top} ${cx+w/2},${top+70} V${top+h}Z" fill="#fff" stroke="${INK}" stroke-width="9"/>`+
+   `<path d="M${cx-w/2},${top+h} L${cx-w/2},${top+70} Q${cx-w/2},${top} ${cx-w/2+80},${top} H${cx-70} L${cx-40},${top+h}Z" fill="#8b5a2b" stroke="${INK}" stroke-width="9"/>`+
+   `<path d="M${cx+w/2},${top+h} L${cx+w/2},${top+70} Q${cx+w/2},${top} ${cx+w/2-80},${top} H${cx+70} L${cx+40},${top+h}Z" fill="#8b5a2b" stroke="${INK}" stroke-width="9"/>`+
+   `<rect x="${cx-w/2+50}" y="${top+120}" width="90" height="80" rx="10" fill="#a56d36" stroke="${INK}" stroke-width="7"/><rect x="${cx+w/2-140}" y="${top+120}" width="90" height="80" rx="10" fill="#a56d36" stroke="${INK}" stroke-width="7"/>`+
+   `<circle cx="${cx-w/2+95}" cy="${top+160}" r="9" fill="#e8c07a" stroke="${INK}" stroke-width="4"/>`;
+}
+function suitBody(cx,top,w){
+  return `<path d="M${cx-w/2},${top+420} L${cx-w/2},${top+80} Q${cx-w/2},${top} ${cx-w/2+90},${top} H${cx+w/2-90} Q${cx+w/2},${top} ${cx+w/2},${top+80} V${top+420}Z" fill="#f2f4f7" stroke="${INK}" stroke-width="9"/>`+
+   `<rect x="${cx-110}" y="${top+70}" width="220" height="130" rx="18" fill="#cfd6de" stroke="${INK}" stroke-width="7"/><circle cx="${cx-50}" cy="${top+135}" r="20" fill="#e5483b" stroke="${INK}" stroke-width="5"/><circle cx="${cx+10}" cy="${top+135}" r="20" fill="#2fb3ff" stroke="${INK}" stroke-width="5"/><rect x="${cx+45}" y="${top+115}" width="45" height="40" rx="6" fill="#ffd23f" stroke="${INK}" stroke-width="5"/>`+
+   `<path d="M${cx-w/2+40},${top+40} Q${cx},${top+90} ${cx+w/2-40},${top+40}" fill="none" stroke="#9aa6b2" stroke-width="16" stroke-linecap="round"/>`;
+}
+function furBody(cx,top,w){
+  let z='';for(let i=0;i<=10;i++){const x=cx-w/2+i*w/10;z+=`L${x},${top+(i%2?40:0)} `}
+  return `<path d="M${cx-w/2},${top+420} ${z.replace(/^L/,'L')} L${cx+w/2},${top+420}Z" fill="#c9782f" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/>`+
+   [[-120,140],[60,110],[150,230],[-40,260],[-170,300]].map(([x,y])=>`<ellipse cx="${cx+x}" cy="${top+y}" rx="28" ry="18" fill="#8a4a1a"/>`).join('')+
+   `<path d="M${cx-w/2+60},${top+10} L${cx+60},${top+420}" stroke="#6b3a14" stroke-width="22"/>`;
+}
+/* ---------- text ---------- */
+function word(x,y,t,size,fill='#fff',rot=-4,anchor='middle',sw=.17){
+  return `<g transform="translate(${x},${y}) rotate(${rot})" filter="url(#ds)"><text data-k="txt" x="0" y="0" text-anchor="${anchor}" font-family="${F}" font-weight="900" font-size="${size}" fill="${fill}" stroke="${INK}" stroke-width="${r1(size*sw)}" paint-order="stroke" stroke-linejoin="round" letter-spacing="-1">${t}</text></g>`;
+}
+function pill(x,y,t,size,bg='#e5302a',fg='#fff',rot=-5){
+  const w=t.length*size*.66+size*1.1, h=size*1.45;
+  return `<g data-k="txt" transform="translate(${x},${y}) rotate(${rot})" filter="url(#ds)"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h*.3}" fill="${bg}" stroke="${INK}" stroke-width="8"/>`+
+    `<text x="0" y="${size*.36}" text-anchor="middle" font-family="${F}" font-weight="900" font-size="${size}" fill="${fg}" stroke="${INK}" stroke-width="${r1(size*.1)}" paint-order="stroke">${t}</text></g>`;
+}
+function badge(){ return `<g data-k="txt" transform="translate(26,630) scale(.62)"><circle cx="60" cy="60" r="62" fill="url(#badgeBg)" stroke="#000" stroke-width="7"/>`+
+  `<g transform="translate(60,64)">${face(0,0,40,'happy')}</g>`+
+  `<text x="136" y="54" font-family="${F}" font-weight="900" font-size="40" fill="#fff" stroke="#000" stroke-width="8" paint-order="stroke">ЗЕРТТЕУШІ</text>`+
+  `<text x="136" y="102" font-family="${F}" font-weight="900" font-size="44" fill="url(#gold)" stroke="#000" stroke-width="8" paint-order="stroke">СТИКМЕН</text></g>`;}
+const rays=(cx,cy,c='#fff',op=.18,n=18)=>{let d='';for(let i=0;i<n;i++){const a=i/n*Math.PI*2,w=.08;d+=`M${cx},${cy} L${r1(cx+Math.cos(a-w)*1600)},${r1(cy+Math.sin(a-w)*1600)} L${r1(cx+Math.cos(a+w)*1600)},${r1(cy+Math.sin(a+w)*1600)}Z `}return `<path d="${d}" fill="${c}" opacity="${op}"/>`};
+const waves=(y,c,n=8,amp=14)=>{let d=`M-20,${y}`;for(let i=0;i<n*2;i++)d+=` q40,${i%2?amp:-amp} 80,0`;return `<path d="${d}" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`};
+
+/* ---------- covers (1280×720) ---------- */
+const COV={};
+COV.caspian=()=>{ // VS split: sea | desert
+  const sea=`<rect width="1280" height="720" fill="#1590e8"/><rect y="0" width="1280" height="720" fill="url(#glowW)" opacity=".25"/>`+
+    [180,300,420,540,660].map((y,i)=>waves(y,'#8fdcff',9,12)).join('')+
+    `<g transform="translate(150,520) rotate(-12)"><path d="M-50,0 C-20,-34 30,-34 50,0 C30,34 -20,34 -50,0Z M50,0 L80,-24 L80,24Z" fill="#ffb02e" stroke="${INK}" stroke-width="7"/><circle cx="-22" cy="-6" r="7" fill="${INK}"/></g>`+
+    `<g transform="translate(330,640) rotate(10) scale(.7)"><path d="M-50,0 C-20,-34 30,-34 50,0 C30,34 -20,34 -50,0Z M50,0 L80,-24 L80,24Z" fill="#ffd23f" stroke="${INK}" stroke-width="8"/><circle cx="-22" cy="-6" r="7" fill="${INK}"/></g>`;
+  const desert=`<rect width="1280" height="720" fill="#ffb347"/>`+rays(1000,140,'#fff4c2',.35,16)+`<circle cx="1110" cy="120" r="70" fill="#ffe94d" stroke="${INK}" stroke-width="8"/>`+
+    `<path d="M640,470 C800,440 1000,480 1280,450 V720 H640Z" fill="#f3e6c4" stroke="${INK}" stroke-width="8"/>`+
+    `<path d="M700,540 l60,18 l-20,40 l70,10 M900,600 l50,-20 l30,40 M1080,530 l60,25 l-25,35 l60,15 M1180,640 l-40,30" fill="none" stroke="#c9b58a" stroke-width="7" stroke-linecap="round"/>`+
+    `<g transform="translate(1110,480) rotate(-10) scale(.8)"><path d="M-150,0 L150,0 L120,58 L-125,58Z" fill="#a0522d" stroke="${INK}" stroke-width="8"/><rect x="-80" y="-60" width="120" height="60" fill="#c98b57" stroke="${INK}" stroke-width="8"/><rect x="-60" y="-45" width="34" height="26" fill="#7cc3ec" stroke="${INK}" stroke-width="5"/><rect x="-10" y="-45" width="34" height="26" fill="#7cc3ec" stroke="${INK}" stroke-width="5"/><path d="M60,-60 L60,-140 M60,-140 L110,-110" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M-100,30 h40 M20,40 h50" stroke="#6b3215" stroke-width="10"/></g>`;
+  const split=`<clipPath id="cl"><path d="M0,0 H700 L580,720 H0Z"/></clipPath><clipPath id="cr"><path d="M700,0 H1280 V720 H580Z"/></clipPath>`;
+  return `<defs>${split}</defs><g clip-path="url(#cr)">${desert}</g><g clip-path="url(#cl)">${sea}</g><path d="M700,0 L580,720" stroke="#fff" stroke-width="14"/><path d="M700,0 L580,720" stroke="${INK}" stroke-width="5"/>`+
+    `<circle cx="640" cy="430" r="300" fill="url(#glowW)"/>`+
+    vestBody(640,560,420)+`<path d="M470,600 Q400,520 440,330 M810,600 Q880,520 840,330" stroke="${INK}" stroke-width="16" fill="none" stroke-linecap="round"/>`+
+    face(640,400,175,'shock')+hand(452,318,40)+hand(828,318,40)+sweat(860,215,1.2)+
+    word(250,140,'ТЕҢІЗ',118,'#fff',-5)+word(1000,600,'ШӨЛ?!',150,'url(#yel)',-5)+pill(1000,330,'КАСПИЙ',50,'#e5302a','#fff',4)+badge();
+};
+COV.moon=()=>{
+  let stars='';for(let i=0;i<70;i++){const x=(i*397)%1280,y=(i*211)%720,s=1+(i%3);stars+=`<circle cx="${x}" cy="${y}" r="${s}" fill="#fff" opacity="${.5+(i%2)*.4}"/>`}
+  return `<rect width="1280" height="720" fill="#2a1466"/><rect width="1280" height="720" fill="#5b2bd6" opacity=".5"/>`+rays(640,380,'#b79cff',.16,20)+stars+
+    `<circle cx="1110" cy="170" r="105" fill="#1e88e5" stroke="${INK}" stroke-width="8"/><path d="M1040,110 C1070,90 1110,100 1105,130 C1100,160 1060,150 1050,180 C1040,205 1010,190 1015,150Z M1120,190 C1150,180 1180,200 1170,235 C1160,260 1120,250 1115,225Z M1140,100 C1160,95 1185,115 1175,135 C1160,140 1140,125 1140,100Z" fill="#4caf50" stroke="#111" stroke-width="5"/><circle cx="1110" cy="170" r="105" fill="none" stroke="#bfe6ff" stroke-width="6" opacity=".6"/>`+
+    `<path d="M0,560 C300,520 600,580 900,540 C1080,520 1200,545 1280,530 V720 H0Z" fill="#c9cdd6" stroke="${INK}" stroke-width="8"/>`+
+    [[120,630,40],[330,600,26],[1040,640,48],[1200,610,22]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.4}" fill="#a5abb7" stroke="${INK}" stroke-width="5"/>`).join('')+
+    `<circle cx="640" cy="420" r="320" fill="url(#glowW)" opacity=".7"/>`+
+    suitBody(640,575,440)+hand(370,520,40)+hand(910,520,40)+`<path d="M440,620 Q395,580 378,555 M840,620 Q885,580 902,555" stroke="#111" stroke-width="54" fill="none" stroke-linecap="round"/><path d="M440,620 Q395,580 378,555 M840,620 Q885,580 902,555" stroke="#f2f4f7" stroke-width="40" fill="none" stroke-linecap="round"/><path d="M440,620 Q395,580 378,555 M840,620 Q885,580 902,555" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round" opacity=".0"/>`+
+    face(640,400,165,'shock')+
+    `<circle cx="640" cy="405" r="218" fill="#bfe3ff" fill-opacity=".16" stroke="#e9eef3" stroke-width="16"/><circle cx="640" cy="405" r="218" fill="none" stroke="${INK}" stroke-width="6"/><path d="M500,300 Q540,230 620,212" stroke="#fff" stroke-width="14" fill="none" stroke-linecap="round" opacity=".85"/>`+
+    word(40,135,'АЙДА',100,'#fff',-5,'start')+word(30,275,'24 САҒАТ',104,'url(#yel)',-5,'start')+pill(1060,380,'+120°',46,'#e5302a','#fff',6)+pill(1060,480,'−170°',46,'#22b8ff','#fff',-4)+sweat(835,250,1.1)+badge();
+};
+COV.rain=()=>{
+  let rain='';for(let i=0;i<90;i++){const x=(i*173)%1320-20,y=(i*97)%720;rain+=`M${x},${y} l-14,44 `}
+  return `<rect width="1280" height="720" fill="#1f4f86"/>`+
+    `<path d="M0,0 H1280 V200 C1150,240 1050,190 940,230 C820,270 700,200 580,240 C450,280 330,210 200,250 C120,270 50,240 0,250Z" fill="#53606f" stroke="${INK}" stroke-width="8"/>`+
+    `<path d="M520,20 L450,180 L510,180 L440,340 L600,150 L530,150 L600,20Z" fill="#fff36b" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>`+
+    `<path d="M0,470 C250,440 520,480 760,460 C980,440 1150,470 1280,455 V720 H0Z" fill="#5a8f3c" stroke="${INK}" stroke-width="8"/>`+
+    `<path d="M-40,720 L-40,300 C40,230 220,240 300,330 C350,390 360,500 360,720Z" fill="#7b6a5a" stroke="${INK}" stroke-width="9"/><path d="M40,720 C40,560 90,460 170,460 C250,460 290,560 290,720Z" fill="#241b14" stroke="${INK}" stroke-width="8"/>`+
+    `<g transform="translate(170,640)"><path d="M-40,40 L0,-50 L40,40Z" fill="#ff7a1a" stroke="${INK}" stroke-width="6"/><path d="M-20,40 L0,-10 L20,40Z" fill="#ffd23f"/></g>`+
+    `<path d="${rain}" stroke="#d6f3ff" stroke-width="5" stroke-linecap="round" opacity=".75"/>`+
+    `<circle cx="760" cy="440" r="290" fill="url(#glowW)" opacity=".55"/>`+
+    furBody(760,585,420)+`<path d="M590,630 Q530,590 585,520 M930,630 Q990,590 935,520" stroke="#111" stroke-width="16" fill="none" stroke-linecap="round"/>`+`<g></g>`+
+    face(760,450,155,'scared')+hand(585,515,36)+hand(935,515,36)+sweat(585,330,1.1)+`<path d="M650,232 l-14,44 M760,215 l-14,44 M860,238 l-14,44" stroke="#d6f3ff" stroke-width="6" stroke-linecap="round"/>`+
+    word(1245,125,'ЖАҢБЫР',100,'#fff',-4,'end')+word(1250,250,'ЖАУСА?!',112,'url(#yel)',-4,'end')+pill(1080,370,'ЕЖЕЛГІ ДӘУІР',36,'#e5302a','#fff',4)+badge();
+};
+window.make=k=>{document.getElementById('out').innerHTML=`<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">${DEFS}${COV[k]()}</svg>`};
+</script></body></html>

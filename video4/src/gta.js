@@ -70,12 +70,13 @@ S4.calendar=()=>brightBg('#ffe36b','#ff8a00','#fff',.3)+
     `<circle cx="780" cy="190" r="22" fill="#fff" stroke="${INK}" stroke-width="7"/><circle cx="1140" cy="190" r="22" fill="#fff" stroke="${INK}" stroke-width="7"/>`,{c:'popb',st:'--w:.1s'})+
   T4(960,320,'ҚАРАША',96,'#fff',{c:'pop',w:.3})+T4(960,700,'19',340,NE.red,{c:'pop',w:.5,sw:.06})+
   G(`<path d="M660,360 H1260 V420 Q960,470 660,420Z" fill="#f1f1f1" stroke="${INK}" stroke-width="5"/>`,{c:'fall',st:'--w:1.6s;--y:700px;--x:-200px;--d:1.4s'})+sparkle(560,260,1.2,.8)+sparkle(1380,300,1,1)+sparkle(1400,760,.8,1.2);
-S4.sick=()=>room4()+
+S4.sick=(o={})=>room4()+
   `<g data-k="obj"><rect x="520" y="640" width="900" height="200" rx="30" fill="#fff" stroke="${INK}" stroke-width="8"/><rect x="460" y="560" width="80" height="300" rx="20" fill="#8b5a2b" stroke="${INK}" stroke-width="7"/><rect x="1400" y="600" width="70" height="260" rx="20" fill="#8b5a2b" stroke="${INK}" stroke-width="7"/></g>`+
   `<g transform="translate(700,560)"><circle cx="0" cy="-70" r="92" fill="${NE.grey}" stroke="${INK}" stroke-width="8"/><ellipse cx="-30" cy="-80" rx="9" ry="13" fill="${INK}"/><path d="M10,-86 q20,-12 40,0" stroke="${INK}" stroke-width="8" fill="none"/>${P('M-26,-30 Q0,-14 26,-34',{w:7})}<path d="M40,-40 L130,-80" stroke="${INK}" stroke-width="9"/><rect x="120" y="-92" width="34" height="18" rx="9" fill="${NE.red}" stroke="${INK}" stroke-width="4"/></g>`+
   G(`<path d="M560,620 Q900,520 1380,620 L1380,760 H560Z" fill="#6fb7ff" stroke="${INK}" stroke-width="8"/>${P('M640,660 l40,40 l40,-40 l40,40 l40,-40 M980,640 l40,40 l40,-40 l40,40 l40,-40',{s:'#fff',w:6})}`,{c:'bob',st:'--a:-6px;--d:2.4s'})+
   G(gamepad(1180,600,.8),{c:'shiver',st:''})+
-  bubble(1100,300,520,130,'АУЫРЫП ҚАЛДЫМ...',46,.6,'left')+sfx(420,330,'ҚЫҢҚ!',{size:84,w:1.2,fill:'#fff6b0'});
+  (o.z?'':bubble(1100,300,520,130,'АУЫРЫП ҚАЛДЫМ...',46,.6,'left')+sfx(420,330,'ҚЫҢҚ!',{size:84,w:1.2,fill:'#fff6b0'}));
+S4.sickZ=()=>S4.sick({z:1});
 S4.office=()=>brightBg('#dff4ff','#7fcfff','#fff',.35)+floor('#9aa6b2')+
   [380,960,1540].map((x,i)=>`<g data-k="obj"><rect x="${x-200}" y="640" width="400" height="30" fill="#c98b57" stroke="${INK}" stroke-width="6"/><path d="M${x-180},670 V870 M${x+180},670 V870" stroke="${INK}" stroke-width="10"/>`+
     `<rect x="${x-110}" y="470" width="220" height="150" rx="12" fill="#2b2f3a" stroke="${INK}" stroke-width="6"/><path d="M${x},620 V640" stroke="${INK}" stroke-width="10"/>`+
@@ -303,7 +304,7 @@ S4.subscribe=()=>brightBg('#ffd3ec','#ff6fb5','#fff',.25)+
 const SHOTS4=[
  ['19 қараша.','calendar',[60,34,1800],[0,0,1920]],
  ['Әлемде миллиондаған ересек','sick',[0,0,1920],[120,60,1700]],
- ['жұмысқа шықпай қалды.','sick',[380,400,1150],[440,420,1060]],
+ ['жұмысқа шықпай қалды.','sickZ',[300,320,1260],[340,340,1180]],
  ['Офистер бос,','office',[0,0,1920],[80,40,1760]],
  ['көшелер тыныш.','street',[80,40,1760],[0,0,1920]],
  ['Экономистер бұл күнді','econ',[0,0,1920],[60,34,1800]],

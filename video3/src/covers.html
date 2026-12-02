@@ -1,6 +1,6 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=PT+Sans+Narrow:wght@700&display=swap">
 <style>html,body{margin:0;background:#000}svg{display:block;width:1280px;height:720px}</style></head>
 <body><div id="out"></div>
 <script>
@@ -181,5 +181,36 @@ COV.apple=()=>{
     fullHero(930,690,.86,{outfit:'vest',emo:'shock',pose:'cheeks',sweat:1})+
     title3(40,40,['APPLE: ӨЗІ ҚҰРҒАН КОМПАНИЯДАН','КЕТКЕН АДАМ','ҚАЛАЙ ӘЛЕМДІ ӨЗГЕРТТІ?'],600)+pill(150,380,'1985',44,'#e5302a','#fff',-5)+`<g data-k="obj" transform="translate(330,600) scale(.42)"><path d="M-24,-150 L-34,-6 L-58,-4 M24,-150 L34,-6 L58,-4" stroke="#111" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M-50,-300 Q-50,-320 -30,-320 H30 Q50,-320 50,-300 L46,-150 H-46Z" fill="#1f1f24" stroke="#111" stroke-width="7"/><circle cy="-405" r="92" fill="#cfd3da" stroke="#111" stroke-width="8"/><ellipse cx="-30" cy="-411" rx="9" ry="13" fill="#111"/><ellipse cx="30" cy="-411" rx="9" ry="13" fill="#111"/><g fill="none" stroke="#111" stroke-width="6"><circle cx="-30" cy="-411" r="24"/><circle cx="30" cy="-411" r="24"/></g><path d="M-22,-353 Q0,-369 22,-353" stroke="#111" stroke-width="7" fill="none"/><path d="M-46,-290 Q-60,-220 -20,-200 M46,-290 Q60,-220 20,-200" stroke="#111" stroke-width="10" fill="none"/><rect x="-70" y="-250" width="140" height="90" fill="#c98b57" stroke="#111" stroke-width="6"/></g>`+badge();
 };
-window.make=k=>{document.getElementById('out').innerHTML=`<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">${DEFS}${COV[k]()}</svg>`;fitTitle(560)};
+/* banner title (yellow / red / plain), like the reference covers: tall narrow letters on slanted colour strips */
+const NF="'PT Sans Narrow', 'Arial Narrow', sans-serif";
+function banners(x,y,rows,rot=-3){ // rows: [text, size, bg|null, fg]
+  let yy=0,out='';
+  rows.forEach(([t,sz,bg,fg],i)=>{yy+=sz*(i?1.08:0.9);
+    out+=`<g class="bn">`+(bg?`<rect class="bnr" x="-18" y="${r1(yy-sz*.86)}" width="10" height="${r1(sz*1.04)}" fill="${bg}" stroke="#111" stroke-width="6" transform="skewX(-8)"/>`:'')+
+      `<text data-k="txt" x="0" y="${r1(yy)}" font-family="${NF}" font-weight="700" font-size="${sz}" fill="${fg}" stroke="#111" stroke-width="${bg?r1(sz*.05):r1(sz*.14)}" paint-order="stroke" stroke-linejoin="round" letter-spacing="1">${t}</text></g>`;});
+  return `<g id="bnr" transform="translate(${x},${y}) rotate(${rot})" filter="url(#ds)">${out}</g>`;
+}
+function fitBanners(maxW){const g=document.getElementById('bnr');if(!g)return;
+  g.querySelectorAll('.bn').forEach(b=>{const t=b.querySelector('text'),r=b.querySelector('rect');let fs=+t.getAttribute('font-size');
+    while(t.getBBox().width>maxW&&fs>30){fs-=2;t.setAttribute('font-size',fs)}
+    if(r){const bb=t.getBBox();r.setAttribute('width',r1(bb.width+36));}});}
+const rainbowApple=(x,y,sc)=>{const id='rbw';const cols=['#61bb46','#fdb827','#f5821f','#e03a3e','#963d97','#009ddc'];
+  return `<defs><clipPath id="${id}"><path d="M0,-70 C-40,-100 -110,-80 -110,0 C-110,70 -60,120 -20,110 C-8,106 8,106 20,110 C60,120 110,70 110,0 C110,-60 80,-80 70,-70 A40,40 0 1 0 104,-14 C 108,-40 60,-90 0,-70Z"/></clipPath></defs>`+
+  `<g transform="translate(${x},${y}) scale(${sc})"><g clip-path="url(#${id})">${cols.map((c,i)=>`<rect x="-120" y="${-90+i*35}" width="240" height="36" fill="${c}"/>`).join('')}</g><path d="M10,-110 C40,-140 80,-120 70,-100 C50,-90 24,-96 10,-110Z" fill="#61bb46"/></g>`;};
+COV.apple2=()=>{
+  const mac=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s}) rotate(-6)"><rect x="-150" y="-330" width="300" height="360" rx="26" fill="#efe6d2" stroke="#111" stroke-width="9"/><rect x="-115" y="-300" width="230" height="180" rx="10" fill="#1b1b22" stroke="#111" stroke-width="6"/><rect x="-60" y="-80" width="120" height="14" rx="6" fill="#b9ab8c"/><rect x="-110" y="30" width="220" height="24" rx="8" fill="#d8ccb0" stroke="#111" stroke-width="6"/></g>`;
+  const phone=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s}) rotate(4)"><rect x="-110" y="-220" width="220" height="440" rx="36" fill="#1b1b22" stroke="#111" stroke-width="9"/><rect x="-92" y="-180" width="184" height="340" rx="10" fill="#2b6bff"/>${Array.from({length:12},(_,i)=>`<rect x="${-76+(i%3)*56}" y="${-160+Math.floor(i/3)*70}" width="40" height="40" rx="10" fill="${['#ffe600','#3ccf6e','#ff3fa4','#22e6ff','#ff8a00','#fff'][i%6]}" stroke="#111" stroke-width="3"/>`).join('')}</g>`;
+  const ipod=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s}) rotate(-3)"><rect x="-90" y="-150" width="180" height="300" rx="26" fill="#f7f7f7" stroke="#111" stroke-width="9"/><rect x="-66" y="-124" width="132" height="100" rx="8" fill="#bfe3ff" stroke="#111" stroke-width="5"/><circle cx="0" cy="60" r="62" fill="#e6e6e6" stroke="#111" stroke-width="6"/><circle cx="0" cy="60" r="22" fill="#fff" stroke="#111" stroke-width="5"/></g>`;
+  const imac=(x,y,s,c)=>`<g transform="translate(${x},${y}) scale(${s}) rotate(5)"><path d="M-160,-300 Q-170,-330 -130,-330 H130 Q170,-330 160,-300 L180,-40 Q184,0 140,10 H-140 Q-184,0 -180,-40Z" fill="${c}" fill-opacity=".8" stroke="#111" stroke-width="9"/><rect x="-120" y="-290" width="240" height="190" rx="12" fill="#1b1b22" stroke="#111" stroke-width="5"/><path d="M-60,10 L-80,60 H80 L60,10" fill="${c}" stroke="#111" stroke-width="6"/></g>`;
+  return `<defs><radialGradient id="a2g" cx="45%" cy="40%" r="75%"><stop offset="0" stop-color="#ff4fa8"/><stop offset=".55" stop-color="#c2185b"/><stop offset="1" stop-color="#4a148c"/></radialGradient></defs><rect width="1280" height="720" fill="url(#a2g)"/>`+rays(560,240,'#fff',.14,22)+
+    obj(rainbowApple(560,180,1.1))+obj(mac(200,430,.85)+phone(380,300,.58)+ipod(530,320,.58)+imac(710,370,.66,'#22b8ff')+imac(850,420,.5,'#ff8a00'))+
+    `<circle cx="1080" cy="380" r="300" fill="url(#glowW)" opacity=".5"/>`+
+    `<g transform="translate(1040,262) scale(.8)"><path d="M-170,560 L-170,330 Q-170,250 -90,250 H90 Q170,250 170,330 L170,560Z" fill="#fff" stroke="#111" stroke-width="10"/><path d="M-170,560 L-170,330 Q-170,250 -90,250 H-30 L-50,560Z" fill="#8b5a2b" stroke="#111" stroke-width="10"/><path d="M170,560 L170,330 Q170,250 90,250 H30 L50,560Z" fill="#8b5a2b" stroke="#111" stroke-width="10"/>`+
+    `<path d="M-150,300 Q-240,220 -220,120" fill="none" stroke="#111" stroke-width="18" stroke-linecap="round"/><circle cx="-220" cy="110" r="40" fill="#fff" stroke="#111" stroke-width="8"/>`+
+    face(0,30,215,'shock')+`<path d="M150,330 Q220,330 200,420" fill="none" stroke="#111" stroke-width="18" stroke-linecap="round"/>`+
+    `<g transform="translate(170,420) scale(.85)"><path d="M0,-70 C-40,-100 -110,-80 -110,0 C-110,70 -60,120 -20,110 C-8,106 8,106 20,110 C60,120 110,70 110,0 C110,-80 40,-100 0,-70Z" fill="#e5302a" stroke="#111" stroke-width="9"/><path d="M0,-70 C0,-100 10,-120 20,-130" stroke="#6b3a14" stroke-width="10" fill="none"/><path d="M10,-110 C40,-140 80,-120 70,-100 C50,-90 24,-96 10,-110Z" fill="#3ccf6e" stroke="#111" stroke-width="6"/><ellipse cx="-50" cy="-30" rx="18" ry="28" fill="#fff" opacity=".45"/></g><circle cx="200" cy="470" r="40" fill="#fff" stroke="#111" stroke-width="8"/></g>`+
+    banners(40,445,[['APPLE: ӨЗІ ҚҰРҒАН',78,'#ffe600','#111'],['КОМПАНИЯДАН КЕТКЕН АДАМ',78,'#e5302a','#fff'],['ҚАЛАЙ ӘЛЕМДІ ӨЗГЕРТТІ?',78,null,'#fff']],-3)+
+    `<g data-k="txt" transform="translate(24,22) scale(.5)"><circle cx="60" cy="60" r="62" fill="url(#badgeBg)" stroke="#000" stroke-width="7"/><g transform="translate(60,64)">${face(0,0,40,'happy')}</g><text x="136" y="54" font-family="${F}" font-weight="900" font-size="40" fill="#fff" stroke="#000" stroke-width="8" paint-order="stroke">ЗЕРТТЕУШІ</text><text x="136" y="102" font-family="${F}" font-weight="900" font-size="44" fill="url(#gold)" stroke="#000" stroke-width="8" paint-order="stroke">СТИКМЕН</text></g>`;
+};
+window.make=k=>{document.getElementById('out').innerHTML=`<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">${DEFS}${COV[k]()}</svg>`;if(document.getElementById('tb'))fitTitle(560);fitBanners(860)};
 </script></body></html>

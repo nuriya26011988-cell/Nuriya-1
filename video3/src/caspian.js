@@ -1,6 +1,37 @@
 /* «Каспий екінші Арал бола ма?» — 16:9 animated science documentary for ЗЕРТТЕУШІ СТИКМЕН.
    Uses kit.js / shots.js / style.js / moon.js helpers (P, G, T, label, bigT, sfx, head, hand, arm, legs, vestOutfit, rot, bobA, rain, cloud, stars, grass, hatch, blob, vgrad, vignette). */
-const K={sea1:'#2f86c9',sea2:'#1b5d97',seaL:'#7cc3ec',sand:'#e3c48a',sandD:'#c9a466',salt:'#f1ece0',sky1:'#8fd0f5',sky2:'#e6f6ff',ink:'#161616',red:'#e5483b',gold:'#ffcf3f',green:'#4fa35a',cotton:'#f4f4f4'};
+const K={sea1:'#1590e8',sea2:'#0d6fc4',seaL:'#7fdcff',sand:'#ffcf6b',sandD:'#e8a93f',salt:'#fff3d6',sky1:'#3fb7ff',sky2:'#c9f2ff',ink:'#161616',red:'#e5483b',gold:'#ffcf3f',green:'#4fa35a',cotton:'#f4f4f4'};
+
+/* v2 bright style: cover-like face — big black eyes with a highlight, bold brows, clear emotion */
+const EMO={scared:'shock',worried:'worry',happy:'happy',curious:'calm',focus:'focus',calm:'calm',think:'focus'};
+head=function(cx,cy,r,mood='curious',look=[0,0],big=false){
+  const e=EMO[mood]||'calm', lx=look[0]*r*.5, ly=look[1]*r*.5, ex=.34*r, ey=cy-.04*r+ly, w=r1(.075*r);
+  const er={shock:[.15,.2],worry:[.12,.16],happy:[.12,.15],calm:[.12,.16],focus:[.11,.13]}[e];
+  const eye=x=>`<g class="blink"><ellipse cx="${r1(x+lx)}" cy="${r1(ey)}" rx="${r1(er[0]*r)}" ry="${r1(er[1]*r)}" fill="${INK}"/><circle cx="${r1(x+lx-.04*r)}" cy="${r1(ey-.06*r)}" r="${r1(.045*r)}" fill="#fff"/></g>`;
+  let br='';
+  for(const sd of [-1,1]){const x=cx+sd*ex+lx;let d;
+    if(e==='shock') d=`M${r1(x-.17*r)},${r1(ey-.38*r)} Q${r1(x)},${r1(ey-.56*r)} ${r1(x+.17*r)},${r1(ey-.40*r)}`;
+    else if(e==='worry') d=`M${r1(x-sd*.2*r)},${r1(ey-.44*r)} Q${r1(x)},${r1(ey-.33*r)} ${r1(x+sd*.16*r)},${r1(ey-.28*r)}`;
+    else if(e==='focus') d=sd<0?`M${r1(x-.17*r)},${r1(ey-.3*r)} L${r1(x+.17*r)},${r1(ey-.3*r)}`:`M${r1(x-.16*r)},${r1(ey-.36*r)} Q${r1(x)},${r1(ey-.5*r)} ${r1(x+.17*r)},${r1(ey-.4*r)}`;
+    else d=`M${r1(x-.16*r)},${r1(ey-.32*r)} Q${r1(x)},${r1(ey-.43*r)} ${r1(x+.16*r)},${r1(ey-.34*r)}`;
+    br+=`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round"/>`;}
+  const mx=cx+lx*.6, my=cy+.42*r+ly*.4; let m;
+  if(e==='shock') m=`<ellipse cx="${r1(mx)}" cy="${r1(my)}" rx="${r1(.17*r)}" ry="${r1(.22*r)}" fill="#5a1414" stroke="${INK}" stroke-width="${w}"/><ellipse cx="${r1(mx)}" cy="${r1(my+.12*r)}" rx="${r1(.1*r)}" ry="${r1(.06*r)}" fill="#ef5b5b"/>`;
+  else if(e==='worry') m=`<path d="M${r1(mx-.24*r)},${r1(my)} q${r1(.06*r)},${r1(-.08*r)} ${r1(.12*r)},0 t${r1(.12*r)},0 t${r1(.12*r)},0 t${r1(.12*r)},0" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  else if(e==='happy') m=`<path d="M${r1(mx-.26*r)},${r1(my-.08*r)} Q${r1(mx)},${r1(my-.02*r)} ${r1(mx+.26*r)},${r1(my-.08*r)} Q${r1(mx)},${r1(my+.32*r)} ${r1(mx-.26*r)},${r1(my-.08*r)}Z" fill="#5a1414" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"/>`;
+  else if(e==='focus') m=`<path d="M${r1(mx-.14*r)},${r1(my)} H${r1(mx+.14*r)}" stroke="${INK}" stroke-width="${w}" stroke-linecap="round"/>`;
+  else m=`<path d="M${r1(mx-.18*r)},${r1(my-.04*r)} Q${r1(mx)},${r1(my+.12*r)} ${r1(mx+.18*r)},${r1(my-.04*r)}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const blush=(e==='happy'||e==='shock')?`<ellipse cx="${r1(cx-.56*r)}" cy="${r1(cy+.24*r)}" rx="${r1(.11*r)}" ry="${r1(.06*r)}" fill="#ff8a8a" opacity=".55"/><ellipse cx="${r1(cx+.56*r)}" cy="${r1(cy+.24*r)}" rx="${r1(.11*r)}" ry="${r1(.06*r)}" fill="#ff8a8a" opacity=".55"/>`:'';
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="${r1(.07*r)}"/>`+blush+br+eye(cx-ex)+eye(cx+ex)+m;
+};
+/* bright animated backdrop: saturated gradient + slowly turning light rays + floating sparkles */
+let _bgN=0;
+function brightBg(c1,c2,ray='#fff',op=.14,cx=960,cy=540){const id='bb'+(_bgN++);let d='';
+  for(let i=0;i<20;i++){const a=i/20*Math.PI*2,w=.07;d+=`M0,0 L${r1(Math.cos(a-w)*1500)},${r1(Math.sin(a-w)*1500)} L${r1(Math.cos(a+w)*1500)},${r1(Math.sin(a+w)*1500)}Z `}
+  let sp='';for(let i=0;i<14;i++){const x=(i*397+120)%1920,y=(i*263+90)%1080,r=4+(i%3)*3;
+    sp+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".5"><animate attributeName="cy" values="${y};${y-60};${y}" dur="${5+i%4}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".15;.6;.15" dur="${3+i%3}s" repeatCount="indefinite"/></circle>`}
+  return `<defs><radialGradient id="${id}" cx="${r1(cx/19.2)}%" cy="${r1(cy/10.8)}%" r="75%"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient></defs><rect width="1920" height="1080" fill="url(#${id})"/>`+
+    `<g transform="translate(${cx},${cy})"><path d="${d}" fill="${ray}" opacity="${op}"><animateTransform attributeName="transform" type="rotate" values="0;18" dur="40s" repeatCount="indefinite"/></path></g>`+sp;}
 const HF2="Montserrat, 'Arial Black', sans-serif";
 const sky=(id='sk3',a=K.sky1,b=K.sky2)=>`<defs>${vgrad(id,a,b)}</defs><rect width="1920" height="1080" fill="url(#${id})"/>`;
 const sunC=(x,y,r=80)=>`<g><circle cx="${x}" cy="${y}" r="${r*1.9}" fill="#fff3b0" opacity=".25"/><circle cx="${x}" cy="${y}" r="${r}" fill="#ffd23f" stroke="${INK}" stroke-width="6"/><g>${P(Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `M${r1(x+Math.cos(a)*(r+18))},${r1(y+Math.sin(a)*(r+18))} L${r1(x+Math.cos(a)*(r+50))},${r1(y+Math.sin(a)*(r+50))}`}).join(' '),{s:'#e0a800',w:8})}${rot(x,y,30,12)}</g></g>`;
@@ -22,7 +53,7 @@ function explorer(x,y,s=1,o={}){
   const legL=`<g>${P('M-24,-128 L-34,-6 L-58,-4',{w:10})}${walk?rot(-24,-128,20,1.1):''}</g>`, legR=`<g>${P('M24,-128 L34,-6 L58,-4',{w:10})}${walk?rot(24,-128,-20,1.1):''}</g>`;
   const armL=`<g>${arm(A[0])}${hand(A[1],A[2])}${o.arms==='map'?items.map:''}${rot(-52,-288,A[6],1.9,.2)}</g>`;
   const armR=`<g>${arm(A[3])}${hand(A[4],A[5])}${(o.arms==='lupa'||o.arms==='map')?items.lupa:''}${o.item==='ruler'?items.ruler:''}${rot(52,-288,-A[7],o.arms==='up'?1.2:1.7,0)}</g>`;
-  const headG=`<g>${head(0,-410,105,o.mood||'curious',o.look||[0,0],o.big)}${rot(0,-305,4,2.8,.4)}</g>`;
+  const headG=`<g>${head(0,-432,128,o.mood||'curious',o.look||[0,0],o.big)}${rot(0,-305,4,2.8,.4)}</g>`;
   const body=`<g>${vestOutfit()}${armL}${armR}${headG}${bobA(walk?-9:-5,walk?.55:2.4)}</g>`;
   return `<g data-k="hero">`+G(G(shadow(0,4,95)+legL+legR+body,{c:o.c||'',st:o.st||''}),{t:`translate(${x},${y}) scale(${o.flip?-s:s},${s})`})+`</g>`;
 }
@@ -37,7 +68,7 @@ function caspMap(x,y,s,o={}){ // o.dry: 0..1 how much of the shallow north is dr
     `<path d="${CASP}" fill="none" stroke="${INK}" stroke-width="${r1(7/s)}"/>`,{t:`translate(${x},${y}) scale(${s})`});
 }
 const kzLabel=(x,y,t,s=40,c='#1d2b36')=>`<text data-k="txt" x="${x}" y="${y}" font-family="${HF2}" font-weight="800" font-size="${s}" fill="${c}" text-anchor="middle" stroke="${c==='#fff'?'#0d2630':'#fff'}" stroke-width="${r1(s*.18)}" paint-order="stroke">${t}</text>`;
-const landBg=()=>`<rect width="1920" height="1080" fill="#e9dcc0"/>`+hatch(30,0,1920,0,1080,'#d6c49e',77);
+const landBg=()=>brightBg('#ffe9a3','#ffb547','#fff6d0',.35);
 const arrowA=(d,c,w=10,dur=1.2,dl=0)=>P(d,{s:c,w,c:'draw',st:`--d:${dur}s;--w:${dl}s`});
 function chart(x,y,w,h,pts,o={}){ // pts [[year,value]] ; y axis inverted (higher value = higher)
   const xs=pts.map(p=>p[0]),vs=pts.map(p=>p[1]),x0=o.x0??Math.min(...xs),x1=o.x1??Math.max(...xs),v0=o.v0??Math.min(...vs),v1=o.v1??Math.max(...vs);
@@ -82,7 +113,7 @@ S3.aralShips=(o={})=>`<defs>${vgrad('ds','#f2c48a','#fbe8c8')}</defs><rect width
   `<path d="M0,620 C600,600 1300,640 1920,610 V1080 H0Z" fill="${K.sand}" stroke="${INK}" stroke-width="6"/>`+hatch(40,0,1920,640,1080,K.sandD,8)+
   ship(620,700,1.1,true,' rotate(-6)')+ship(1260,760,.8,true,' rotate(5)')+ship(1650,690,.5,true,' rotate(-3)')+
   P('M200,900 c40,-20 80,-10 100,10 M1400,960 c30,-20 70,-12 90,6',{s:K.sandD,w:6})+(o.bare?'':kzLabel(960,180,'АРАЛ ТЕҢІЗІНІҢ ТҮБІ',56,'#7a4a1e'));
-S3.title=()=>`<rect width="1920" height="1080" fill="#0d2630"/>`+caspMap(220,90,.92)+
+S3.title=()=>`${brightBg('#5b2bd6','#1e0d5c','#b79cff',.16)}`+caspMap(220,90,.92)+
   G(`<path d="${blob(0,0,130,90,12)}" fill="${K.salt}" stroke="${INK}" stroke-width="6"/><path d="${blob(10,-10,60,40,13)}" fill="${K.sea1}"/>`,{t:'translate(1000,230) scale(.7)'})+
   bigT(1380,520,'КАСПИЙ',150,'#fff',.2)+bigT(1380,680,'ЕКІНШІ АРАЛ',120,K.gold,.6)+bigT(1380,850,'БОЛА МА?',150,'#fff',1)+kzLabel(1000,330,'Арал',36,'#fff');
 S3.start=()=>`<defs>${vgrad('st3','#f6e7c8','#e6cfa2')}</defs><rect width="1920" height="1080" fill="url(#st3)"/>`+
@@ -108,12 +139,12 @@ S3.salt=()=>`<rect width="1920" height="1080" fill="#0f3b5c"/>`+`<rect y="560" w
   Array.from({length:18},(_,i)=>{const x=150+i*95,y=760+(i%3)*80;return `<g class="rise" style="--d:3s;--w:${r1(i*.18)}s;--x:0px"><circle cx="${x}" cy="${y}" r="22" fill="#9fdcff" stroke="#fff" stroke-width="4"/><text x="${x}" y="${y+8}" font-family="${HF2}" font-weight="900" font-size="18" text-anchor="middle" fill="#0f3b5c">H₂O</text></g>`}).join('')+
   Array.from({length:10},(_,i)=>`<rect x="${200+i*160}" y="${880+(i%2)*60}" width="34" height="34" fill="#fff" stroke="${INK}" stroke-width="4" transform="rotate(${i*13} ${217+i*160} ${897+(i%2)*60})"/>`).join('')+
   label(560,200,'СУ ҰШАДЫ','#fff','#1f5f7a',-2,.4)+label(1380,200,'ТҰЗ ҚАЛАДЫ','#000',K.gold,2,1.4);
-S3.salinity=()=>`<rect width="1920" height="1080" fill="#f6f8fb"/>`+kzLabel(960,160,'ТҰЗДЫЛЫҚ',70)+
+S3.salinity=()=>`${brightBg('#e3f6ff','#7fcfff','#fff',.35)}`+kzLabel(960,160,'ТҰЗДЫЛЫҚ',70)+
   [[620,'МҰХИТ',600,'#1b5d97',.3],[1300,'КАСПИЙ',200,K.sea1,.9]].map(([x,t,h,c,dl])=>G(`<rect x="${x-130}" y="${800-h}" width="260" height="${h}" rx="14" fill="${c}" stroke="${INK}" stroke-width="7"/>`,{c:'popb',st:`--w:${dl}s`})+kzLabel(x,870,t,50)).join('')+
   label(1300,480,'≈ 3 ЕСЕ ТҰЩЫ','#000',K.gold,-2,1.6);
 S3.fresh=()=>landBg()+caspMap(660,40,1,{fresh:1})+G(`<path d="M120,0 C200,30 260,90 290,150" fill="none" stroke="#1f6fb5" stroke-width="22"/>`,{t:'translate(420,40)'})+kzLabel(500,120,'ЕДІЛ',44,'#1f6fb5')+label(1220,700,'СОЛТҮСТІГІ — ТҰЩЫҒА ЖАҚЫН','#000',K.gold,-2,.6)+kzLabel(960,560,'КАСПИЙ',60,'#fff');
 function bathtub(o={}){
-  return `<rect width="1920" height="1080" fill="#eaf4fb"/>`+P(Array.from({length:18},(_,i)=>`M${i*120},0 V1080`).join(' ')+' '+Array.from({length:10},(_,i)=>`M0,${i*120} H1920`).join(' '),{s:'#d5e6f2',w:3})+
+  return `${brightBg('#e3f6ff','#7fcfff','#fff',.35)}`+P(Array.from({length:18},(_,i)=>`M${i*120},0 V1080`).join(' ')+' '+Array.from({length:10},(_,i)=>`M0,${i*120} H1920`).join(' '),{s:'#d5e6f2',w:3})+
    `<path d="M380,500 H1540 V760 C1540,880 1440,920 1340,920 H580 C480,920 380,880 380,760Z" fill="#fff" stroke="${INK}" stroke-width="9"/>`+
    `<clipPath id="tub"><path d="M392,510 H1528 V760 C1528,870 1440,908 1340,908 H580 C480,908 392,870 392,760Z"/></clipPath>`+
    G(`<rect x="380" y="${o.lvl||600}" width="1160" height="420" fill="${K.sea1}">${o.drop?`<animate attributeName="y" values="${o.lvl||600};${(o.lvl||600)+o.drop}" dur="6s" fill="freeze"/>`:''}</rect>`+waves((o.lvl||600)+10,1,'#cfe8f8',3),{clip:'tub'})+
@@ -123,7 +154,7 @@ function bathtub(o={}){
    kzLabel(560,240,'ӨЗЕНДЕР + ЖАҢБЫР',40,'#1f6fb5')+kzLabel(1220,420,'БУЛАНУ',44,'#5a6f80');
 }
 S3.bath=()=>bathtub();
-S3.scale=(tilt=0)=>`<rect width="1920" height="1080" fill="#f6f8fb"/>`+G(`<rect x="-14" y="0" width="28" height="420" fill="#8a5a32" stroke="${INK}" stroke-width="6"/><path d="M-120,420 H120 L80,380 H-80Z" fill="#6b4a2e" stroke="${INK}" stroke-width="6"/>`+
+S3.scale=(tilt=0)=>`${brightBg('#e3f6ff','#7fcfff','#fff',.35)}`+G(`<rect x="-14" y="0" width="28" height="420" fill="#8a5a32" stroke="${INK}" stroke-width="6"/><path d="M-120,420 H120 L80,380 H-80Z" fill="#6b4a2e" stroke="${INK}" stroke-width="6"/>`+
   `<g>${P('M-500,0 H500',{w:14,s:'#6b4a2e'})}<g transform="translate(-460,0)">${P('M0,0 V150',{w:5})}<path d="M-130,150 H130 Q100,220 0,220 Q-100,220 -130,150Z" fill="#7fc4ff" stroke="${INK}" stroke-width="6"/></g><g transform="translate(460,0)">${P('M0,0 V150',{w:5})}<path d="M-130,150 H130 Q100,220 0,220 Q-100,220 -130,150Z" fill="#ffd9a0" stroke="${INK}" stroke-width="6"/></g>${tilt?`<animateTransform attributeName="transform" type="rotate" values="0;${tilt}" dur="3s" begin=".6s" fill="freeze"/>`:''}</g>`,{t:'translate(960,320)'})+
   kzLabel(500,820,'ҚҰЙЫЛАТЫН СУ',48,'#1f6fb5')+kzLabel(1420,820,'БУЛАНАТЫН СУ',48,'#b5551a');
 S3.volga=()=>landBg()+caspMap(980,60,.95)+G(`<path d="M-420,-60 C-300,40 -200,60 -140,160 C-80,260 20,260 90,330" fill="none" stroke="#1f6fb5" stroke-width="30" class="draw" pathLength="1" style="--d:2s;--w:.3s"/>`,{t:'translate(1080,0)'})+kzLabel(760,140,'ЕДІЛ',56,'#1f6fb5')+
@@ -135,21 +166,21 @@ S3.uses=()=>landBg()+`<path d="M0,520 C400,480 800,560 1200,520 C1500,490 1700,5
 S3.heat=()=>bathtub({lvl:600,drop:80})+`<rect width="1920" height="1080" fill="#ffb347" opacity=".18"/>`+sunC(1540,200,110)+
   G(`<rect x="-26" y="-260" width="52" height="300" rx="26" fill="#fff" stroke="${INK}" stroke-width="6"/><rect x="-12" y="-230" width="24" height="250" rx="12" fill="${K.red}"><animate attributeName="y" values="-120;-230" dur="3s" fill="freeze"/><animate attributeName="height" values="140;250" dur="3s" fill="freeze"/></rect><circle cy="40" r="40" fill="${K.red}" stroke="${INK}" stroke-width="6"/>`,{t:'translate(1760,760)'})+label(1300,300,'ЖАЗ ЫСТЫҒЫРАҚ','#fff',K.red,2,.6);
 S3.tilt=()=>S3.scale(-14)+label(960,180,'ТАРАЗЫ ТЕҢІЗГЕ ҚАРСЫ АУДЫ','#fff',K.red,-1,2.6);
-S3.rate=()=>`<rect width="1920" height="1080" fill="#f6f8fb"/>`+chart(360,220,1200,520,[[2020,-28.0],[2021,-28.3],[2022,-28.6],[2023,-28.8],[2024,-29.0],[2025,-29.27],[2026,-29.42]],{ticks:[2020,2022,2024,2026],v0:-29.6,v1:-27.8,col:K.red,marks:[[2026,-29.42,'−29,42 м',K.red,3.2]],below:1})+label(1380,200,'жылына −30 см-ге дейін','#fff',K.red,2,1.4);
+S3.rate=()=>`${brightBg('#e3f6ff','#7fcfff','#fff',.35)}`+chart(360,220,1200,520,[[2020,-28.0],[2021,-28.3],[2022,-28.6],[2023,-28.8],[2024,-29.0],[2025,-29.27],[2026,-29.42]],{ticks:[2020,2022,2024,2026],v0:-29.6,v1:-27.8,col:K.red,marks:[[2026,-29.42,'−29,42 м',K.red,3.2]],below:1})+label(1380,200,'жылына −30 см-ге дейін','#fff',K.red,2,1.4);
 S3.exp=(res=false)=>`<defs>${vgrad('ex3','#fff3dc','#ffe0a8')}</defs><rect width="1920" height="1080" fill="url(#ex3)"/>`+sunC(1600,180,80)+`<rect x="300" y="760" width="1320" height="40" fill="#a57447" stroke="${INK}" stroke-width="6"/>`+
   `<path d="M660,560 L700,760 H860 L900,560Z" fill="#dff1fb" stroke="${INK}" stroke-width="7"/><rect x="${res?672:668}" y="${res?640:600}" width="${res?216:224}" height="${res?110:156}" fill="#7fc4ff" opacity=".85"/>`+
   `<ellipse cx="1200" cy="750" rx="230" ry="34" fill="#fff" stroke="${INK}" stroke-width="7"/>${res?'':`<ellipse cx="1200" cy="742" rx="180" ry="18" fill="#7fc4ff"><animate attributeName="rx" values="180;180" dur="1s"/></ellipse>`}`+
   explorer(330,760,.8,{arms:'point',mood:res?'happy':'focus',look:[.2,0]})+
   G(`<circle r="70" fill="#fff" stroke="${INK}" stroke-width="7"/><path d="M0,0 V-50 M0,0 L36,20" stroke="${INK}" stroke-width="8" stroke-linecap="round">${res?'':`<animateTransform attributeName="transform" type="rotate" values="0;720" dur="5s" repeatCount="indefinite"/>`}</path>`,{t:'translate(960,300)'})+
   label(960,160,res?'1 КҮННЕН КЕЙІН':'ТӘЖІРИБЕ','#fff',res?K.red:'#1f5f7a',-2,.3)+(res?kzLabel(780,850,'әлі бар',40,'#1f6fb5')+kzLabel(1200,850,'құрғады!',40,K.red):'');
-S3.surface=()=>`<rect width="1920" height="1080" fill="#f6f8fb"/>`+kzLabel(960,160,'СУ ТЕК БЕТІНЕН БУЛАНАДЫ',56)+
+S3.surface=()=>`${brightBg('#e3f6ff','#7fcfff','#fff',.35)}`+kzLabel(960,160,'СУ ТЕК БЕТІНЕН БУЛАНАДЫ',56)+
   `<rect x="420" y="420" width="200" height="360" fill="#7fc4ff" stroke="${INK}" stroke-width="7"/>`+`<rect x="900" y="660" width="700" height="120" fill="#7fc4ff" stroke="${INK}" stroke-width="7"/>`+
   Array.from({length:2},(_,i)=>`<path class="rise" style="--d:2.4s;--w:${i*.6}s" d="M${490+i*60},410 c-10,-18 10,-32 0,-50" fill="none" stroke="#5a6f80" stroke-width="7"/>`).join('')+
   Array.from({length:9},(_,i)=>`<path class="rise" style="--d:2.4s;--w:${r1(i*.25)}s" d="M${940+i*76},650 c-10,-18 10,-32 0,-50" fill="none" stroke="#5a6f80" stroke-width="7"/>`).join('')+
   kzLabel(520,860,'тар бет — баяу',40)+kzLabel(1250,860,'кең бет — жылдам',40,K.red);
 S3.plateMap=()=>landBg()+caspMap(660,40,1,{shelf:1})+G(`<ellipse cx="0" cy="0" rx="230" ry="110" fill="none" stroke="${K.red}" stroke-width="10" stroke-dasharray="20 14"/>`,{t:'translate(1010,220)',c:'pop',st:'--w:.6s'})+label(1350,240,'ДӘЛ СОЛ ТӘРЕЛКЕ','#000',K.gold,2,1)+kzLabel(960,560,'КАСПИЙ',60,'#fff');
 S3.knee=()=>sky()+`<rect y="760" width="1920" height="320" fill="${K.sand}"/>`+`<rect y="840" width="1920" height="240" fill="${K.sea1}" opacity=".85"/>`+explorer(760,980,1.1,{arms:'down',mood:'curious',item:'ruler',look:[.15,.1]})+label(1300,420,'30 см','#000',K.gold,-2,.6)+kzLabel(1300,540,'тізеден төмен ғана',44);
-S3.slope=()=>`<rect width="1920" height="1080" fill="#eaf4fb"/>`+kzLabel(960,140,'ТАЯЗ ӘРІ ЖАЛПАҚ ТҮБІ',56)+
+S3.slope=()=>`${brightBg('#e3f6ff','#7fcfff','#fff',.35)}`+kzLabel(960,140,'ТАЯЗ ӘРІ ЖАЛПАҚ ТҮБІ',56)+
   `<path d="M0,700 L1920,560 V1080 H0Z" fill="#c9a87a" stroke="${INK}" stroke-width="7"/>`+
   `<clipPath id="slc"><path d="M0,0 H1920 V560 L0,700Z"/></clipPath>`+G(`<rect x="0" y="440" width="1920" height="400" fill="${K.sea1}" opacity=".85"><animate attributeName="y" values="440;520" dur="4s" begin=".8s" fill="freeze"/></rect>`,{clip:'slc'})+
   P('M1700,440 V520',{s:K.red,w:8})+kzLabel(1780,480,'аз',38,K.red)+arrowA('M400,760 L1400,760',K.red,12,2.4,1.2)+kzLabel(900,840,'ЖАҒАЛАУ ШАҚЫРЫМДАП ШЕГІНЕДІ',44,K.red);
@@ -165,16 +196,16 @@ S3.sat=()=>`<rect width="1920" height="1080" fill="#05070f"/>`+stars(120,5)+`<pa
 S3.archive=()=>`<rect width="1920" height="1080" fill="#3a2b20"/>`+`<rect x="0" y="0" width="1920" height="1080" fill="#ffcf8a" opacity=".12"/>`+
   `<rect x="980" y="520" width="600" height="360" fill="#b07a4e" stroke="${INK}" stroke-width="7"/>`+[0,1,2].map(i=>G(`<rect x="-180" y="-120" width="360" height="240" fill="#efe3c6" stroke="${INK}" stroke-width="5"/>`+P('M-150,-80 h300 M-150,-40 h260 M-150,0 h280 M-150,40 h220',{s:'#8a7a5a',w:5})+`<text x="0" y="-150" font-family="${HF2}" font-weight="900" font-size="34" text-anchor="middle" fill="#fff">${['1929','1977','1995'][i]}</text>`,{t:`translate(${1100+i*190},${440-i*40}) rotate(${-8+i*8})`,c:'popb',st:`--w:${.5+i*.4}s`})).join('')+
   explorer(560,940,1,{arms:'lupa',mood:'focus',look:[.25,-.1]});
-S3.history=(phase)=>`<rect width="1920" height="1080" fill="#f6f8fb"/>`+chart(300,220,1320,560,[[1929,-26.0],[1940,-27.4],[1950,-27.6],[1960,-28.0],[1970,-28.4],[1977,-29.0],...(phase>0?[[1985,-28.0],[1995,-26.5]]:[])],
+S3.history=(phase)=>`${brightBg('#e3f6ff','#7fcfff','#fff',.35)}`+chart(300,220,1320,560,[[1929,-26.0],[1940,-27.4],[1950,-27.6],[1960,-28.0],[1970,-28.4],[1977,-29.0],...(phase>0?[[1985,-28.0],[1995,-26.5]]:[])],
   {x0:1925,x1:1998,v0:-29.4,v1:-25.8,ticks:[1930,1950,1970,1990],dur:phase>0?2:3,dl:phase>0?0:.3,marks:phase>0?[[1977,-29.0,'1977',K.red,0],[1995,-26.5,'+2,5 м!','#1f9a4a',2]]:[[1977,-29.0,'1977 · ЕҢ ТӨМЕН',K.red,3]]})+(phase>0?label(1300,200,'КҮТПЕГЕН КӨТЕРІЛУ','#fff','#1f9a4a',-2,2.2):'');
 S3.flood=()=>sky('fl3','#9fb7c9','#dbe6ee')+`<rect y="700" width="1920" height="380" fill="#8fbf6a"/>`+house(500,800,1)+house(900,820,.9,'#f4a261')+house(1400,800,1.1,'#bcd4e6')+
   G(`<rect x="0" y="0" width="1920" height="400" fill="${K.sea1}" opacity=".88"/>${waves(10,2)}`,{t:'translate(0,640)',c:'floodx'})+label(1350,300,'400 000+ га СУ АСТЫНДА','#fff',K.red,-2,1.6);
 S3.rainBasin=()=>landBg()+caspMap(1100,120,.85)+G(`<path d="M-500,-100 C-380,0 -260,40 -180,140 C-100,240 0,240 80,320" fill="none" stroke="#1f6fb5" stroke-width="40"/>`,{t:'translate(1180,60)'})+
   cloud(560,200,1.6,'#9aa4ad','drift','--a:40px;--d:6s')+cloud(860,260,1.2,'#a8b1ba','drift','--a:-30px;--d:7s')+G(rain(120,{op:.7,d:.6,col:'#5b7083',W:900}),{t:'translate(250,0)',clip:'rbc'})+`<clipPath id="rbc"><rect x="250" y="260" width="900" height="600"/></clipPath>`+
   label(560,560,'ЕДІЛ АЛАБЫ','#fff','#1f6fb5',-2,.4)+kzLabel(560,680,'жауын-шашын көбейді',42);
-S3.breathe=()=>`<rect width="1920" height="1080" fill="#0d2630"/>`+G(G(caspMap(-300,-500,1),{c:'breath'}),{t:'translate(960,540)'})+label(960,140,'КАСПИЙ ТЫНЫС АЛАДЫ','#000',K.gold,-1,.6);
+S3.breathe=()=>`${brightBg('#5b2bd6','#1e0d5c','#b79cff',.16)}`+G(G(caspMap(-300,-500,1),{c:'breath'}),{t:'translate(960,540)'})+label(960,140,'КАСПИЙ ТЫНЫС АЛАДЫ','#000',K.gold,-1,.6);
 function aralMap(scale=1,o={}){ // o.shrink: animate the water down to 10 %
-  return `<rect width="1920" height="1080" fill="#e9dcc0"/>`+hatch(30,0,1920,0,1080,'#d6c49e',33)+
+  return `${brightBg('#ffe9a3','#ffb547','#fff6d0',.35)}`+hatch(30,0,1920,0,1080,'#d6c49e',33)+
    `<path d="${blob(960,560,420,300,21)}" fill="${K.salt}" stroke="${INK}" stroke-width="7"/>`+
    G(G(`<path d="${blob(960,560,420,300,21)}" fill="${K.sea1}"/>`,{c:o.shrink?'aralShrink':''}),{})+
    (o.north?`<path d="${blob(760,330,150,90,22)}" fill="${K.sea1}" stroke="${INK}" stroke-width="6" class="pop" style="--w:.4s"/>`:'')+
@@ -205,35 +236,35 @@ S3.dam=()=>sky()+`<rect y="640" width="1920" height="440" fill="${K.sand}"/>`+`<
 S3.fishBack=()=>`<rect width="1920" height="1080" fill="${K.sea1}"/>`+waves(160,3,'#cfe8f8')+fish(500,620,1.2,0)+fish(900,700,1,.3)+fish(1300,600,1.3,.6)+fish(700,880,.8,.9)+fish(1500,860,.9,.2)+
   G(`<rect x="-40" y="-200" width="80" height="260" rx="40" fill="#fff" stroke="${INK}" stroke-width="6"/><rect x="-24" y="-160" width="48" height="200" rx="24" fill="#f4a261"><animate attributeName="height" values="200;60" dur="3s" begin=".5s" fill="freeze"/><animate attributeName="y" values="-160;-20" dur="3s" begin=".5s" fill="freeze"/></rect>`,{t:'translate(1720,560)'})+kzLabel(1720,700,'ТҰЗ',38,'#fff')+
   label(700,200,'БАЛЫҚ ОРАЛДЫ','#000',K.gold,-2,.6)+label(700,330,'АУЛАУ БІРНЕШЕ ЕСЕ ӨСТІ','#fff','#1f9a4a',2,1.8);
-S3.lesson=()=>`<rect width="1920" height="1080" fill="#f6f8fb"/>`+iconCard(560,540,640,560,`<path d="M-120,40 L120,40 L80,-60 H-80Z" fill="${K.salt}" stroke="${INK}" stroke-width="6"/>`+P('M-60,-20 l20,20 M40,-30 l20,30',{w:6}),'ҚҰРТА АЛАДЫ',.4,'#fde3dd')+
+S3.lesson=()=>`${brightBg('#e3f6ff','#7fcfff','#fff',.35)}`+iconCard(560,540,640,560,`<path d="M-120,40 L120,40 L80,-60 H-80Z" fill="${K.salt}" stroke="${INK}" stroke-width="6"/>`+P('M-60,-20 l20,20 M40,-30 l20,30',{w:6}),'ҚҰРТА АЛАДЫ',.4,'#fde3dd')+
   iconCard(1360,540,640,560,`<path d="M-120,40 L120,40 L80,-60 H-80Z" fill="${K.sea1}" stroke="${INK}" stroke-width="6"/>`+fish(0,-10,.6),'ҚҰТҚАРА АЛАДЫ',1.4,'#dff3e4')+kzLabel(960,150,'АДАМ ТЕҢІЗДІ...',60);
 S3.future=()=>landBg()+caspMap(660,40,1,{anim:.85,dur:7,shelf:1})+G(`<text x="1500" y="300" font-family="${HF2}" font-weight="900" font-size="90" text-anchor="middle" fill="#1d2b36" stroke="#fff" stroke-width="12" paint-order="stroke">2026<animate attributeName="opacity" values="1;1;0" keyTimes="0;.5;.55" dur="7s" fill="freeze"/></text><text x="1500" y="300" font-family="${HF2}" font-weight="900" font-size="90" text-anchor="middle" fill="${K.red}" stroke="#fff" stroke-width="12" paint-order="stroke" opacity="0">2100?<animate attributeName="opacity" values="0;0;1" keyTimes="0;.55;.6" dur="7s" fill="freeze"/></text>`,{})+
   label(1500,460,'−9 … −18 м','#fff',K.red,2,4.2)+kzLabel(1500,580,'болжам',40);
 S3.northLand=()=>landBg()+caspMap(660,40,1,{dry:.85,shelf:1})+label(1340,300,'СОЛТҮСТІГІ — ҚҰРЛЫҚ?','#fff',K.red,-2,.6)+kzLabel(1340,420,'Қазақстан жағалауы',42,'#7a4a1e');
-S3.cons=()=>`<rect width="1920" height="1080" fill="#f6f8fb"/>`+kzLabel(960,140,'НЕ ҚАУІП ТӨНЕДІ?',60)+
+S3.cons=()=>`${brightBg('#e3f6ff','#7fcfff','#fff',.35)}`+kzLabel(960,140,'НЕ ҚАУІП ТӨНЕДІ?',60)+
   [['ПОРТ',ship(0,20,.35,false),.3],['АУЫЗ СУ',`<path d="M0,-60 C30,-20 46,10 46,30 C46,60 24,76 0,76 C-24,76 -46,60 -46,30 C-46,10 -30,-20 0,-60Z" fill="#7fc4ff" stroke="${INK}" stroke-width="6"/>`,.8],['БАЛЫҚШЫЛАР',fish(0,0,.9),1.3],['ТАБИҒАТ',P('M0,60 V-20 M0,20 C-40,10 -60,-20 -50,-50 C-20,-40 -5,-10 0,20',{w:8,s:K.green}),1.8]]
   .map(([t,ic,dl],i)=>iconCard(330+i*420,560,360,380,ic,t,dl)).join('');
 S3.saltStorm=()=>S3.dust({bare:1})+label(960,200,'ТҰЗДЫ ДАУЫЛ ҚАУПІ','#fff',K.red,-2,.4)+explorer(1500,980,.7,{arms:'up',mood:'scared',big:1});
-S3.question=()=>`<rect width="1920" height="1080" fill="#0d2630"/>`+caspMap(160,60,.95)+explorer(1300,980,1.1,{arms:'think',mood:'curious',look:[-.2,-.1]})+bigT(1300,260,'ЕКІНШІ АРАЛ?',110,K.gold,.4);
-S3.deep=()=>`<rect width="1920" height="1080" fill="#eaf4fb"/>`+`<path d="M0,300 H1920 V1080 H0Z" fill="${K.sea1}"/>`+waves(330,1)+
+S3.question=()=>`${brightBg('#5b2bd6','#1e0d5c','#b79cff',.16)}`+caspMap(160,60,.95)+explorer(1300,980,1.1,{arms:'think',mood:'curious',look:[-.2,-.1]})+bigT(1300,260,'ЕКІНШІ АРАЛ?',110,K.gold,.4);
+S3.deep=()=>`${brightBg('#e3f6ff','#7fcfff','#fff',.35)}`+`<path d="M0,300 H1920 V1080 H0Z" fill="${K.sea1}"/>`+waves(330,1)+
   `<path d="M0,300 C200,320 500,340 700,380 C900,700 1100,1000 1300,1040 C1500,1000 1700,800 1920,500 V1080 H0Z" fill="#c9a87a" stroke="${INK}" stroke-width="7"/>`+
   P('M1300,300 V1030',{s:K.red,w:8,c:'draw',st:'--d:1.4s;--w:.4s'})+label(1560,700,'1000+ м','#fff',K.red,2,1.4)+kzLabel(360,250,'солтүстік · таяз',40)+kzLabel(1300,250,'оңтүстік · терең',40);
 S3.five=()=>landBg()+caspMap(660,40,1)+[['ҚАЗАҚСТАН',1450,250],['РЕСЕЙ',470,200],['ӘЗЕРБАЙЖАН',420,620],['ИРАН',1730,980],['ТҮРІКМЕНСТАН',1480,820]].map(([t,x,y],i)=>G(kzLabel(x,y,t,44,'#1d2b36'),{c:'pop',st:`--w:${r1(.3+i*.35)}s`})).join('')+
   label(960,560,'5 МЕМЛЕКЕТ','#000',K.gold,-2,2.2);
-S3.solutions=()=>`<rect width="1920" height="1080" fill="#f6f8fb"/>`+kzLabel(960,140,'НЕ ІСТЕУГЕ БОЛАДЫ?',60)+
+S3.solutions=()=>`${brightBg('#e3f6ff','#7fcfff','#fff',.35)}`+kzLabel(960,140,'НЕ ІСТЕУГЕ БОЛАДЫ?',60)+
   [['ҮНЕМДІ СУАРУ',P('M-80,20 H80',{w:10,s:'#6b7480'})+Array.from({length:4},(_,i)=>`<path class="fall" style="--w:${i*.3}s;--y:60px" d="M${-60+i*40},30 q-8,14 0,18 q8,-4 0,-18Z" fill="#7fc4ff"/>`).join(''),.3],
    ['СУДЫ ҮНЕМДЕУ',`<rect x="-30" y="-60" width="60" height="40" fill="#c9cfd6" stroke="${INK}" stroke-width="5"/>`+P('M0,-20 V20',{w:8,s:'#7fc4ff'}),.9],
    ['БІРГЕ БАҚЫЛАУ',`<circle r="50" fill="#fff" stroke="${INK}" stroke-width="6"/>`+P('M-30,0 l20,20 l40,-40',{w:10,s:'#1f9a4a'}),1.5]].map(([t,ic,dl],i)=>iconCard(480+i*480,580,400,420,ic,t,dl)).join('');
 S3.sunset=()=>`<defs>${vgrad('ss3','#ff9a62','#ffe2a8')}</defs><rect width="1920" height="1080" fill="url(#ss3)"/><circle cx="1300" cy="600" r="160" fill="#fff1c4"/>`+
   `<g><rect y="620" width="1920" height="460" fill="#2f6f9f"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -20;0 0" dur="5s" repeatCount="indefinite"/></g>`+waves(660,3,'#ffd9a8')+
   `<path d="M0,820 C400,800 700,840 900,1080 H0Z" fill="${K.sand}" stroke="${INK}" stroke-width="6"/>`+explorer(420,920,.95,{arms:'down',mood:'calm',look:[.25,-.05]});
-S3.exam=()=>`<rect width="1920" height="1080" fill="#0d2630"/>`+iconCard(600,540,560,420,`<path d="${blob(0,0,110,70,12)}" fill="${K.salt}" stroke="${INK}" stroke-width="6"/>`,'АРАЛ · САБАҚ',.3,'#fdf3df')+
+S3.exam=()=>`${brightBg('#5b2bd6','#1e0d5c','#b79cff',.16)}`+iconCard(600,540,560,420,`<path d="${blob(0,0,110,70,12)}" fill="${K.salt}" stroke="${INK}" stroke-width="6"/>`,'АРАЛ · САБАҚ',.3,'#fdf3df')+
   iconCard(1320,540,560,420,G(`<path d="${CASP}" fill="${K.sea1}" stroke="${INK}" stroke-width="12"/>`,{t:'scale(.16) translate(-300,-500)'}),'КАСПИЙ · ЕМТИХАН',1.3,'#dfefff');
 S3.feet=()=>sky()+`<rect y="620" width="1920" height="460" fill="${K.sand}"/>`+`<g><path d="M760,620 C1000,700 1300,760 1920,740 V1080 H760Z" fill="${K.sea1}" opacity=".9"/><animateTransform attributeName="transform" type="translate" values="0 0;260 0" dur="8s" fill="freeze"/></g>`+
   explorer(560,960,1.1,{arms:'down',mood:'worried',look:[.25,.15]});
-S3.paratethys=()=>`<rect width="1920" height="1080" fill="#0d2630"/>`+G(`<path d="M-700,-200 C-400,-320 0,-300 300,-220 C600,-140 760,-40 700,120 C640,260 300,300 0,260 C-300,220 -600,160 -760,40 C-860,-40 -840,-140 -700,-200Z" fill="#2f86c9" opacity=".55" stroke="#9fd4f5" stroke-width="6" stroke-dasharray="20 14"/>`,{t:'translate(960,560)',c:'fade'})+
+S3.paratethys=()=>`${brightBg('#5b2bd6','#1e0d5c','#b79cff',.16)}`+G(`<path d="M-700,-200 C-400,-320 0,-300 300,-220 C600,-140 760,-40 700,120 C640,260 300,300 0,260 C-300,220 -600,160 -760,40 C-860,-40 -840,-140 -700,-200Z" fill="#2f86c9" opacity=".55" stroke="#9fd4f5" stroke-width="6" stroke-dasharray="20 14"/>`,{t:'translate(960,560)',c:'fade'})+
   G(caspMap(0,0,.32),{t:'translate(1180,460)'})+label(960,180,'ЕЖЕЛГІ АЛЫП ТЕҢІЗ','#000',K.gold,-2,.6)+kzLabel(960,820,'?',120,'#fff');
-S3.next=()=>`<rect width="1920" height="1080" fill="#0d2630"/>`+stars(60,3)+bigT(960,420,'КЕЛЕСІ ЗЕРТТЕУДЕ',110,K.gold,.3)+bigT(960,560,'КАСПИЙ ҚАЙДАН ПАЙДА БОЛДЫ?',70,'#fff',.8)+explorer(960,1040,.7,{arms:'lupa',mood:'happy'});
+S3.next=()=>`${brightBg('#5b2bd6','#1e0d5c','#b79cff',.16)}`+stars(60,3)+bigT(960,420,'КЕЛЕСІ ЗЕРТТЕУДЕ',110,K.gold,.3)+bigT(960,560,'КАСПИЙ ҚАЙДАН ПАЙДА БОЛДЫ?',70,'#fff',.8)+explorer(960,1040,.7,{arms:'lupa',mood:'happy'});
 
 /* timeline: [phrase, scene, camFrom, camTo] — every shot starts on its first word */
 const SHOTS3=[

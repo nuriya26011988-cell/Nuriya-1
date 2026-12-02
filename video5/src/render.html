@@ -1,0 +1,68 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Montserrat:wght@700;900&family=PT+Sans:wght@400;700&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#stage svg{width:1920px;height:1080px;display:block}
+@keyframes liftoff{0%,15%{transform:translateY(0)}100%{transform:translateY(-1500px)}}
+.liftoff{animation:liftoff 4s ease-in .2s both}
+@keyframes puff{0%{transform:scale(.3);opacity:0}30%{opacity:1}100%{transform:scale(1.6) translateY(-40px);opacity:.85}}
+.puff{animation:puff 2.4s ease-out var(--w,0s) both;transform-origin:50% 50%}
+@keyframes cnt{0%{opacity:0;transform:scale(1.6)}12%,80%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.cnt{animation:cnt .75s ease var(--w,0s) both;transform-origin:50% 50%;opacity:0}
+@keyframes liftoff2{0%{transform:translateY(0)}100%{transform:translateY(-1700px)}}
+.liftoff2{animation:liftoff2 3.6s cubic-bezier(.55,0,.9,.6) 5.8s both}
+@keyframes shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-4px,2px)}75%{transform:translate(4px,-2px)}}
+.shake{animation:shake .08s linear var(--w,0s) infinite}
+@keyframes floaty{0%,100%{transform:translate(0,0) rotate(-6deg)}50%{transform:translate(30px,-40px) rotate(8deg)}}
+.floaty{animation:floaty 5s ease-in-out infinite}
+@keyframes spinfloat{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(20px,-30px) rotate(180deg)}100%{transform:translate(0,0) rotate(360deg)}}
+.spinfloat{animation:spinfloat 6s linear var(--w,0s) infinite}
+@keyframes shrink{from{transform:scale(1)}to{transform:scale(.55)}}
+.shrink{animation:shrink 7s ease-in-out both}
+@keyframes grow{from{transform:scale(.6)}to{transform:scale(1.15)}}
+.grow{animation:grow 7s ease-in-out both}
+@keyframes flyacross{from{transform:translate(480px,700px)}to{transform:translate(1440px,320px)}}
+.flyacross{animation:flyacross 6s ease-in-out both}
+@keyframes stepin{from{transform:translateX(-180px)}to{transform:translateX(0)}}
+.stepin{animation:stepin 2.2s ease-out both}
+@keyframes moonjump{0%,100%{transform:translateY(0)}45%,55%{transform:translateY(var(--h,-330px))}}
+.moonjump{animation:moonjump var(--d,2.6s) ease-in-out infinite}
+@keyframes roll{from{transform:translate(0,0) rotate(0)}to{transform:translate(-500px,260px) rotate(-300deg)}}
+.roll{animation:roll 3.5s ease-in .4s both}
+@keyframes wheel{to{transform:rotate(360deg)}}
+.wheel{animation:wheel 1s linear infinite}
+@keyframes driveby{from{transform:translateX(-600px)}to{transform:translateX(500px)}}
+.driveby{animation:driveby 12s linear both}
+@keyframes redflash{0%,100%{opacity:0}50%{opacity:.28}}
+.redflash{animation:redflash .8s ease-in-out infinite}
+.floodx{animation:floodup2 5s ease-in-out .3s both}
+@keyframes floodup2{from{transform:translateY(300px)}to{transform:translateY(0)}}
+.breath{animation:breath 4s ease-in-out infinite;transform-origin:50% 50%}
+@keyframes breath{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.aralShrink{animation:aralShrink 6s ease-in-out .2s both;transform-origin:45% 40%}
+@keyframes aralShrink{from{transform:scale(1)}to{transform:scale(.32,.3)}}
+.washdam{animation:washdam 3s ease-in 1.2s both;transform-origin:50% 100%}
+@keyframes washdam{from{transform:scaleY(1)}to{transform:scaleY(.08) skewX(-20deg)}}
+.scn :is(.breath,.aralShrink,.washdam){transform-box:fill-box}
+.scn :is(.puff,.cnt,.floaty,.spinfloat,.shrink,.grow,.stepin,.moonjump,.roll,.wheel){transform-box:fill-box}
+.scn :is(.shrink,.grow,.wheel,.cnt,.puff){transform-origin:50% 50%}
+</style></head>
+<body><div id="stage"></div>
+<script src="kit.js"></script><script src="shots.js"></script><script src="style.js"></script><script src="moon.js"></script><script src="../../video3/src/caspian.js"></script><script src="../../video4/src/gta.js"></script><script src="apple.js"></script><script src="timeline.js"></script>
+<script>
+const stage=document.getElementById('stage');let cur=-1,camG=null;
+const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+const HF="Montserrat, 'Arial Black', sans-serif";
+const BADGE=badge3.replace('%H%',head(0,0,100,'curious',[0,0]));
+function renderAt(t){
+  const sh=TIMELINE.shots;let i=sh.length-1;while(i>0&&sh[i].start>t)i--;const s=sh[i];
+  if(i!==cur){cur=i;stage.innerHTML=`<svg class="scn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">${DEFS2}<rect width="1920" height="1080" fill="#fff"/><g id="cam">${S5[s.scene]()}</g>${BADGE}</svg>`;camG=document.getElementById('cam');const sv=stage.querySelector('svg');sv.pauseAnimations();}
+  const u=ease(Math.min(1,Math.max(0,(t-s.start)/(s.end-s.start))));const [a,b]=s.cam,x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u,w=a[2]+(b[2]-a[2])*u;
+  camG.setAttribute('transform',`scale(${1920/w}) translate(${-x},${-y})`);
+  stage.querySelector('svg').setCurrentTime(t-s.start);
+  const ms=(t-s.start)*1000;for(const an of document.getAnimations()){an.pause();an.currentTime=ms}return i;
+}
+window.renderAt=renderAt;
+</script></body></html>

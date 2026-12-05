@@ -109,13 +109,18 @@ ${userText}
 
   const controller = new AbortController();
   // Сурет (vision) баяуырақ — уақытты сәл көбейтеміз
-  const timer = setTimeout(
-    () => controller.abort(),
-    image ? 12000 : TIMEOUT_MS
-  );
+  const budget = image ? 12000 : TIMEOUT_MS;
+  const timer = setTimeout(() => controller.abort(), budget);
+
+  // SDK abortSignal-ды елемесе де, Promise.race кепілдік береді:
+  // белгіленген уақытта жауап болмаса — бас тартамыз, сайт құламайды.
+  let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+  const timeoutGuard = new Promise<null>((resolve) => {
+    timeoutHandle = setTimeout(() => resolve(null), budget + 500);
+  });
 
   try {
-    const response = await ai.models.generateContent({
+    const request = ai.models.generateContent({
       model: MODEL,
       contents,
       config: {
@@ -124,8 +129,12 @@ ${userText}
         responseSchema,
         temperature: 0.2,
         abortSignal: controller.signal,
+        httpOptions: { timeout: budget },
       },
     });
+
+    const response = await Promise.race([request, timeoutGuard]);
+    if (!response) return null; // timeout жеңді
 
     const raw = response.text;
     if (!raw) return null;
@@ -164,5 +173,6 @@ ${userText}
     return null;
   } finally {
     clearTimeout(timer);
+    if (timeoutHandle) clearTimeout(timeoutHandle);
   }
 }

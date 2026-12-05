@@ -1,7 +1,11 @@
 import Link from "next/link";
 
-// Навигация 2-кезеңде беттер жасалған соң толтырылады (NAV_LINKS).
-export const NAV_LINKS: { href: string; label: string }[] = [];
+export const NAV_LINKS: { href: string; label: string }[] = [
+  { href: "/", label: "Тексеру" },
+  { href: "/oiyn", label: "Ойын" },
+  { href: "/aimaq", label: "Өңір" },
+  { href: "/joba", label: "Жоба" },
+];
 
 export default function SiteHeader() {
   return (
@@ -20,23 +24,20 @@ export default function SiteHeader() {
         </Link>
         {NAV_LINKS.length > 0 && (
           <nav
-            className="ml-auto flex items-center gap-1 overflow-x-auto text-sm"
+            className="ml-auto flex items-center gap-0.5 overflow-x-auto text-sm sm:gap-1"
             aria-label="Негізгі мәзір"
           >
             {NAV_LINKS.map((n) => (
               <Link
                 key={n.href}
                 href={n.href}
-                className="whitespace-nowrap rounded-lg px-2.5 py-1.5 font-medium text-brand-700 hover:bg-brand-50 hover:text-brand-900"
+                className="whitespace-nowrap rounded-lg px-2 py-1.5 font-medium text-brand-700 hover:bg-brand-50 hover:text-brand-900 sm:px-2.5"
               >
                 {n.label}
               </Link>
             ))}
           </nav>
         )}
-        <span className="ml-auto rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">
-          алаяқтыққа қарсы
-        </span>
       </div>
     </header>
   );

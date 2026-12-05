@@ -1,13 +1,20 @@
 import { NextResponse } from "next/server";
 import { runRules } from "@/lib/rules";
-import { analyzeWithGemini } from "@/lib/gemini";
+import { analyzeWithGemini, geminiConfigured } from "@/lib/gemini";
 import { mergeResults } from "@/lib/merge";
 import { rateLimit, getClientIp } from "@/lib/ratelimit";
 
 export const runtime = "nodejs";
-export const maxDuration = 15;
+export const maxDuration = 20;
 
 const MAX_LEN = 3000;
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // 4 МБ
+const ALLOWED_MIME = ["image/png", "image/jpeg", "image/jpg", "image/webp"];
+
+interface ImagePayload {
+  data?: unknown;
+  mimeType?: unknown;
+}
 
 export async function POST(req: Request) {
   const started = Date.now();
@@ -24,8 +31,8 @@ export async function POST(req: Request) {
     );
   }
 
-  // Енгізуді оқу және тексеру
-  let body: { text?: unknown };
+  // Енгізуді оқу
+  let body: { text?: unknown; image?: ImagePayload };
   try {
     body = await req.json();
   } catch {
@@ -36,39 +43,89 @@ export async function POST(req: Request) {
   }
 
   const text = typeof body.text === "string" ? body.text.trim() : "";
-
-  if (!text) {
-    return NextResponse.json(
-      { error: "Тексеру үшін хабарлама мәтінін енгізіңіз." },
-      { status: 400 }
-    );
-  }
-  if (text.length > MAX_LEN) {
-    return NextResponse.json(
-      {
-        error: `Мәтін тым ұзын (${text.length}). Ең көбі ${MAX_LEN} таңба болуы керек.`,
-      },
-      { status: 400 }
-    );
-  }
+  const img = body.image;
+  const hasImage =
+    img &&
+    typeof img.data === "string" &&
+    typeof img.mimeType === "string" &&
+    img.data.length > 0;
 
   try {
-    // 1) Ережелер — бірден, ЖИ-сіз
+    // ===== СУРЕТ режимі =====
+    if (hasImage) {
+      const mimeType = String(img!.mimeType);
+      const data = String(img!.data);
+
+      if (!ALLOWED_MIME.includes(mimeType)) {
+        return NextResponse.json(
+          { error: "Тек PNG, JPG немесе WEBP суретін жүктеуге болады." },
+          { status: 400 }
+        );
+      }
+      // base64 ≈ 4/3 өлшем
+      if (data.length * 0.75 > MAX_IMAGE_BYTES) {
+        return NextResponse.json(
+          { error: "Сурет тым үлкен. Ең көбі 4 МБ болуы керек." },
+          { status: 400 }
+        );
+      }
+      if (!geminiConfigured()) {
+        return NextResponse.json(
+          {
+            error:
+              "Суретті оқу үшін ЖИ қажет, бірақ ол қазір қолжетімді емес. Хабарлама мәтінін қолмен теріп көріңіз.",
+          },
+          { status: 503 }
+        );
+      }
+
+      const ai = await analyzeWithGemini("", { data, mimeType });
+      if (!ai) {
+        return NextResponse.json(
+          {
+            error:
+              "Суретті талдау сәтсіз аяқталды. Қайта көріңіз немесе мәтінді қолмен теріңіз.",
+          },
+          { status: 502 }
+        );
+      }
+
+      const extracted = (ai.extracted_text || "").trim();
+      const rules = runRules(extracted);
+      const result = mergeResults(rules, ai, extracted, {
+        text_length: extracted.length,
+        took_ms: Date.now() - started,
+        from_image: true,
+      });
+      return NextResponse.json(result, { status: 200 });
+    }
+
+    // ===== МӘТІН режимі =====
+    if (!text) {
+      return NextResponse.json(
+        { error: "Тексеру үшін хабарлама мәтінін енгізіңіз немесе сурет жүктеңіз." },
+        { status: 400 }
+      );
+    }
+    if (text.length > MAX_LEN) {
+      return NextResponse.json(
+        {
+          error: `Мәтін тым ұзын (${text.length}). Ең көбі ${MAX_LEN} таңба болуы керек.`,
+        },
+        { status: 400 }
+      );
+    }
+
     const rules = runRules(text);
-
-    // 2) ЖИ — timeout/қате болса null (сайт құламайды)
     const ai = await analyzeWithGemini(text);
-
-    // 3) Гибрид балл
-    const result = mergeResults(rules, ai, {
+    const result = mergeResults(rules, ai, text, {
       text_length: text.length,
       took_ms: Date.now() - started,
+      from_image: false,
     });
-
     return NextResponse.json(result, { status: 200 });
   } catch (err) {
     console.error("Талдау қатесі:", (err as Error)?.message || err);
-    // Соңғы қорғаныс — ереже де істемесе
     return NextResponse.json(
       {
         error:

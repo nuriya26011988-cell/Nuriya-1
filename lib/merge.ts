@@ -50,7 +50,8 @@ const FALLBACK_ACTIONS = [
 export function mergeResults(
   rules: RulesResult,
   ai: AiResult | null,
-  meta: { text_length: number; took_ms: number }
+  sourceText: string,
+  meta: { text_length: number; took_ms: number; from_image: boolean }
 ): AnalysisResponse {
   const rulesFlags = rulesToRedFlags(rules);
 
@@ -73,6 +74,7 @@ export function mergeResults(
         note_kk:
           "ЖИ талдауы қазір қолжетімді емес (кілт жоқ немесе уақыт бітті) — нәтиже тек ережелер қозғалтқышына негізделген.",
       },
+      source_text: sourceText,
       meta,
     };
   }
@@ -99,6 +101,7 @@ export function mergeResults(
       risk_score: ai.risk_score,
       note_kk: `ЖИ бұл хабарды «${verdictLabel(ai.verdict)}» деп бағалады (${ai.risk_score}/100).`,
     },
+    source_text: sourceText,
     meta,
   };
 }

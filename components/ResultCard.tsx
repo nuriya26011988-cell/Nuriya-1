@@ -92,6 +92,11 @@ export default function ResultCard({
         <h3 className="mb-2 text-lg font-bold text-brand-900">
           Хабарламадағы қауіп белгілері
         </h3>
+        {result.meta.from_image && (
+          <p className="mb-2 inline-flex items-center gap-1 rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-700">
+            📷 Суреттен оқылған мәтін
+          </p>
+        )}
         <p className="mb-3 text-sm text-brand-600">
           Боялған сөздерге түртіп/басып көріңіз — неге қауіпті екені шығады.
         </p>

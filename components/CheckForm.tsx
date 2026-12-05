@@ -7,37 +7,72 @@ import ResultCard from "./ResultCard";
 import LoadingState from "./LoadingState";
 
 const MAX_LEN = 3000;
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+const ALLOWED_MIME = ["image/png", "image/jpeg", "image/jpg", "image/webp"];
+
+interface PickedImage {
+  dataUrl: string; // алдын ала көрсету
+  base64: string; // префикссіз
+  mimeType: string;
+  name: string;
+}
 
 export default function CheckForm() {
   const [text, setText] = useState("");
+  const [image, setImage] = useState<PickedImage | null>(null);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AnalysisResponse | null>(null);
-  const [analyzed, setAnalyzed] = useState(""); // талданған мәтін (нәтижемен сәйкес)
+  const [analyzed, setAnalyzed] = useState("");
   const [error, setError] = useState("");
   const resultRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  function pickFile(file: File) {
+    setError("");
+    if (!ALLOWED_MIME.includes(file.type)) {
+      setError("Тек PNG, JPG немесе WEBP суретін жүктеуге болады.");
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      setError("Сурет тым үлкен. Ең көбі 4 МБ болуы керек.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result);
+      const base64 = dataUrl.split(",")[1] || "";
+      setImage({ dataUrl, base64, mimeType: file.type, name: file.name });
+      setResult(null);
+    };
+    reader.onerror = () => setError("Суретті оқу мүмкін болмады.");
+    reader.readAsDataURL(file);
+  }
 
   async function analyze() {
     const value = text.trim();
-    if (!value) {
-      setError("Алдымен тексерілетін хабарлама мәтінін енгізіңіз.");
+    if (!value && !image) {
+      setError("Хабарлама мәтінін енгізіңіз немесе скриншот жүктеңіз.");
       textareaRef.current?.focus();
       return;
     }
     setError("");
     setLoading(true);
     setResult(null);
-    // Нәтижеге жұмсақ айналдыру
     setTimeout(
-      () => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      () =>
+        resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
       50
     );
 
     try {
+      const payload = image
+        ? { image: { data: image.base64, mimeType: image.mimeType }, text: value }
+        : { text: value };
       const res = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: value }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -46,7 +81,7 @@ export default function CheckForm() {
         return;
       }
       setResult(data as AnalysisResponse);
-      setAnalyzed(value);
+      setAnalyzed((data as AnalysisResponse).source_text || value);
     } catch {
       setError(
         "Серверге қосыла алмадым. Интернет байланысын тексеріп, қайта көріңіз."
@@ -58,6 +93,7 @@ export default function CheckForm() {
 
   function loadExample(exampleText: string) {
     setText(exampleText);
+    setImage(null);
     setResult(null);
     setError("");
     textareaRef.current?.focus();
@@ -65,6 +101,7 @@ export default function CheckForm() {
 
   function reset() {
     setText("");
+    setImage(null);
     setResult(null);
     setError("");
     setAnalyzed("");
@@ -73,7 +110,6 @@ export default function CheckForm() {
 
   return (
     <div className="space-y-6">
-      {/* Енгізу өрісі */}
       <div className="rounded-2xl border border-brand-100 bg-white p-4 shadow-sm sm:p-5">
         <label
           htmlFor="msg"
@@ -92,11 +128,35 @@ export default function CheckForm() {
           maxLength={MAX_LEN}
           aria-describedby="counter"
         />
+
+        {/* Сурет алдын ала көрінісі */}
+        {image && (
+          <div className="mt-3 flex items-center gap-3 rounded-xl border border-brand-100 bg-brand-50/60 p-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={image.dataUrl}
+              alt="Жүктелген скриншот"
+              className="h-16 w-16 rounded-lg object-cover"
+            />
+            <span className="flex-1 truncate text-sm text-brand-700">
+              {image.name}
+            </span>
+            <button
+              type="button"
+              onClick={() => setImage(null)}
+              className="rounded-lg px-3 py-1 text-sm font-medium text-danger-fg hover:bg-danger-bg"
+              aria-label="Суретті алып тастау"
+            >
+              Алып тастау
+            </button>
+          </div>
+        )}
+
         <div className="mt-2 flex items-center justify-between">
           <span id="counter" className="text-sm text-brand-500 tabular-nums">
             {text.length}/{MAX_LEN}
           </span>
-          {text && (
+          {(text || image) && (
             <button
               type="button"
               onClick={reset}
@@ -106,6 +166,26 @@ export default function CheckForm() {
             </button>
           )}
         </div>
+
+        {/* Скриншот жүктеу */}
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) pickFile(f);
+            e.target.value = "";
+          }}
+        />
+        <button
+          type="button"
+          onClick={() => fileRef.current?.click()}
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-brand-200 bg-brand-50/40 px-4 py-3 font-medium text-brand-700 hover:border-brand-300 hover:bg-brand-50"
+        >
+          <span aria-hidden="true">📷</span> WhatsApp/SMS скриншотын жүктеу
+        </button>
 
         <button
           type="button"
@@ -126,7 +206,6 @@ export default function CheckForm() {
         )}
       </div>
 
-      {/* Дайын мысалдар */}
       {!loading && !result && (
         <div>
           <p className="mb-2 text-sm font-medium text-brand-700">
@@ -151,7 +230,6 @@ export default function CheckForm() {
         </div>
       )}
 
-      {/* Нәтиже / жүктелу */}
       <div ref={resultRef} className="scroll-mt-4">
         {loading && <LoadingState />}
         {!loading && result && (

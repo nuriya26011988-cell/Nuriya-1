@@ -31,6 +31,7 @@ export interface AiResult {
   red_flags: RedFlag[];
   explanation_kk: string; // 3–4 сөйлем, қарапайым тілмен
   actions_kk: string[]; // не істеу керек
+  extracted_text?: string; // суреттен оқылған мәтін (vision режимінде)
 }
 
 // Клиентке қайтарылатын біріккен нәтиже
@@ -50,8 +51,10 @@ export interface AnalysisResponse {
     risk_score: number | null;
     note_kk: string; // ЖИ күйі туралы қысқа түсінік
   };
+  source_text: string; // талданған мәтін (суреттен оқылса — сол)
   meta: {
     text_length: number;
     took_ms: number;
+    from_image: boolean;
   };
 }
